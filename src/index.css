@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mq-maroon: #4A0E17;
+    --mq-maroon-deep: #2B060C;
+    --mq-maroon-hover: #631420;
+    --mq-obsidian: #0B0B0E;
+    --mq-charcoal: #16161B;
+    --mq-ivory: #FAF8F5;
+    --mq-paper: #F2EDE4;
+    --mq-gold: #C8A24E;
+    --mq-gold-bright: #DFC070;
+    --mq-ink: #111114;
+    --mq-muted: #5C5752;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--mq-ivory);
+    color: var(--mq-ink);
+    overflow-x: hidden;
+  }
+
+  [dir="rtl"] body,
+  .font-urdu {
+    font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', sans-serif;
+    line-height: 2;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Luxury 3D Perspective Architecture */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.luxury-3d-surface {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.luxury-3d-shadow {
+  box-shadow:
+    0 18px 40px -18px rgba(11, 11, 14, 0.25),
+    0 2px 6px rgba(74, 14, 23, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.luxury-dark-3d-shadow {
+  box-shadow:
+    0 24px 48px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(200, 162, 78, 0.22),
+    inset 0 1px 0 rgba(200, 162, 78, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luxury-3d-surface {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

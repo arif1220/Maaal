@@ -1,0 +1,21 @@
+RewriteEngine On
+
+# Force HTTPS on Hostinger production domain
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Route /api/* requests to PHP REST API controller
+RewriteRule ^api(/.*)?$ api/index.php [QSA,L]
+
+# Serve existing static assets directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# SPA Fallback to index.html
+RewriteRule ^ index.html [L]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

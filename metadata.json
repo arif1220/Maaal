@@ -1,0 +1,6 @@
+{
+  "name": "Mall of Qadirabad by Riwaj",
+  "description": "Fashion Beyond Trends — Luxury Pakistani fashion, Prime Mart daily essentials, Joyland Park bookings, and Mall Directory at Main Lari Adda, Qadirabad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

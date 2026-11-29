@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+data/
+.DS_Store
+*.log
+*.db
+*.sqlite
+.env
+.env.*
+!.env.example
+php-api/config/secrets.php
+.playwright-cli/
