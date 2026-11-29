@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
 import { db, createNotification, getSetting, logActivity, setSetting } from './server/db';
 import { DEFAULT_CMS, seedDatabase } from './server/seed';
 import {
@@ -1812,13 +1811,20 @@ app.get('/api/admin/reports', requireStaffPermission('reports'), (req: Request, 
 // ---------------- VITE / STATIC SERVING ----------------
 
 async function startServer() {
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve('dist'));
+  const isProd =
+    (process.env.NODE_ENV === 'production' || import.meta.url.endsWith('/server.js')) &&
+    fs.existsSync(path.resolve('dist'));
   if (isProd) {
     app.use(express.static(path.resolve('dist')));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/api/')) {
+        res.status(404).json({ error: 'API endpoint not found.' });
+        return;
+      }
       res.sendFile(path.resolve('dist/index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
