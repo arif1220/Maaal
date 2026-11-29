@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { Language, PageRoute, Product } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -29,14 +29,29 @@ export function CatalogView({
   onNavigate,
 }: CatalogViewProps) {
   const t = TRANSLATIONS[lang];
+  const priceCeiling = useMemo(() => {
+    const highest = Math.max(0, ...products.map(getEffectivePrice));
+    return Math.max(40000, Math.ceil(highest / 5000) * 5000);
+  }, [products]);
+  const prevCeilingRef = useRef(priceCeiling);
+
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState('All');
   const [brand, setBrand] = useState('All');
   const [color, setColor] = useState('All');
   const [size, setSize] = useState('All');
-  const [maxPrice, setMaxPrice] = useState(40000);
+  const [maxPrice, setMaxPrice] = useState(priceCeiling);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'newest'>('featured');
   const [showFilters, setShowFilters] = useState(true);
+
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    setMaxPrice((curr) => (curr >= prevCeilingRef.current ? priceCeiling : Math.min(curr, priceCeiling)));
+    prevCeilingRef.current = priceCeiling;
+  }, [priceCeiling]);
 
   const routeDefaults = useMemo(() => {
     switch (route) {
@@ -107,7 +122,7 @@ export function CatalogView({
     setBrand('All');
     setColor('All');
     setSize('All');
-    setMaxPrice(40000);
+    setMaxPrice(priceCeiling);
     setSortBy('featured');
   };
 
@@ -301,7 +316,7 @@ export function CatalogView({
               id="filter-price"
               type="range"
               min={500}
-              max={40000}
+              max={priceCeiling}
               step={500}
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}

@@ -1,13 +1,42 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
+const APP_ROOT =
+  path.basename(MODULE_DIR) === 'server' ? path.resolve(MODULE_DIR, '..') : path.resolve(MODULE_DIR);
+
+function resolveDatabasePath(): string {
+  const explicitPath = process.env.SQLITE_PATH?.trim();
+  if (explicitPath) {
+    const dir = path.dirname(path.resolve(explicitPath));
+    fs.mkdirSync(dir, { recursive: true });
+    return path.resolve(explicitPath);
+  }
+
+  const candidates = [
+    path.resolve(APP_ROOT, 'data'),
+    path.resolve(process.cwd(), 'data'),
+    path.join(os.tmpdir(), 'mall-qadirabad-data'),
+  ];
+
+  for (const dir of candidates) {
+    try {
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.accessSync(dir, fs.constants.W_OK);
+      return path.join(dir, 'mall_qadirabad.db');
+    } catch {
+      // Try next writable candidate
+    }
+  }
+  return path.join(os.tmpdir(), 'mall_qadirabad.db');
 }
 
-const DB_PATH = path.join(DATA_DIR, 'mall_qadirabad.db');
+export const DB_PATH = resolveDatabasePath();
 export const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA journal_mode = WAL;');

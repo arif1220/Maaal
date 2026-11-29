@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Package, ShoppingBag, Sparkles } from 'lucide-react';
 import { isSafeUrl } from '../utils/commerce';
 
@@ -21,6 +21,10 @@ export function ResilientImage({
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
   const validSrc = src && isSafeUrl(src) ? src : '';
+
+  useEffect(() => {
+    setFailed(false);
+  }, [validSrc]);
 
   if (!validSrc || failed) {
     const isPrime = storeType === 'prime_mart';

@@ -2,7 +2,8 @@ import 'dotenv/config';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, createNotification, getSetting, logActivity, setSetting } from './server/db';
+import { fileURLToPath } from 'node:url';
+import { DB_PATH, db, createNotification, getSetting, logActivity, setSetting } from './server/db';
 import { DEFAULT_CMS, seedDatabase } from './server/seed';
 import {
   generateBookingRef,
@@ -213,7 +214,22 @@ function hydrateOrders(orderRows: Array<Record<string, unknown>>) {
   });
 }
 
-// ---------------- AUTH ROUTES ----------------
+// ---------------- HEALTH & AUTH ROUTES ----------------
+
+app.get('/api/health', (_req: Request, res: Response) => {
+  const adminRow = db
+    .prepare("SELECT id FROM users WHERE account_type = 'staff' AND role = 'admin' LIMIT 1")
+    .get();
+  const productCount = (db.prepare('SELECT COUNT(*) as c FROM products').get() as { c: number }).c;
+  res.json({
+    ok: true,
+    runtime: 'express-node',
+    dbReady: true,
+    dbFile: path.basename(DB_PATH),
+    productCount,
+    hasClaimedAdmin: Boolean(adminRow),
+  });
+});
 
 app.get('/api/auth/bootstrap-status', (_req: Request, res: Response) => {
   const adminRow = db
@@ -1219,51 +1235,68 @@ app.post('/api/admin/products', requireStaffPermission('products'), (req: Authed
   }
 });
 
-app.put('/api/admin/products/:id', requireStaffPermission('products'), (req: AuthedRequest, res: Response) => {
+app.put('/api/admin/products/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+  const b = req.body ?? {};
+  const canEdit =
+    req.user?.accountType === 'staff' &&
+    (hasPermission(req.user.role, req.user.permissions, 'products') ||
+      (b.storeType === 'prime_mart' && hasPermission(req.user.role, req.user.permissions, 'primemart')));
+  if (!canEdit) {
+    res.status(403).json({ error: 'Missing permission: products' });
+    return;
+  }
+
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
   if (!existing) {
     res.status(404).json({ error: 'Product not found.' });
     return;
   }
-  const b = req.body ?? {};
+  if (!b.sku || !b.name || !b.category || Number(b.sellingPrice) <= 0) {
+    res.status(400).json({ error: 'SKU, product name, category, and positive selling price are required.' });
+    return;
+  }
   const safeImages = Array.isArray(b.images) ? b.images.filter((u: unknown) => typeof u === 'string' && isSafeUrl(u)) : [];
-  db.prepare(
-    `UPDATE products SET
-      sku = ?, article_number = ?, name = ?, name_ur = ?, category = ?, subcategory = ?,
-      brand = ?, store_type = ?, purchase_price = ?, selling_price = ?, discount_price = ?,
-      sizes_json = ?, colors_json = ?, stock_qty = ?, low_stock_threshold = ?,
-      is_featured = ?, is_bestseller = ?, is_new_arrival = ?, is_available = ?,
-      images_json = ?, description = ?, description_ur = ?
-     WHERE id = ?`,
-  ).run(
-    String(b.sku).trim(),
-    String(b.articleNumber || b.sku).trim(),
-    String(b.name).trim(),
-    String(b.nameUr ?? ''),
-    String(b.category).trim(),
-    String(b.subcategory ?? ''),
-    String(b.brand || 'Riwaj'),
-    b.storeType === 'prime_mart' ? 'prime_mart' : 'fashion',
-    Number(b.purchasePrice ?? 0),
-    Number(b.sellingPrice),
-    b.discountPrice ? Number(b.discountPrice) : null,
-    JSON.stringify(Array.isArray(b.sizes) && b.sizes.length ? b.sizes : ['Standard']),
-    JSON.stringify(Array.isArray(b.colors) && b.colors.length ? b.colors : ['Default']),
-    Number(b.stockQty ?? 0),
-    Number(b.lowStockThreshold ?? 5),
-    b.isFeatured ? 1 : 0,
-    b.isBestseller ? 1 : 0,
-    b.isNewArrival ? 1 : 0,
-    b.isAvailable === false ? 0 : 1,
-    JSON.stringify(safeImages),
-    String(b.description ?? ''),
-    String(b.descriptionUr ?? ''),
-    id,
-  );
-  logActivity(req.user!.name, req.user!.role ?? 'staff', 'Product Updated', `${b.sku} - ${b.name}`);
-  const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>;
-  res.json({ product: mapProductRow(row) });
+  try {
+    db.prepare(
+      `UPDATE products SET
+        sku = ?, article_number = ?, name = ?, name_ur = ?, category = ?, subcategory = ?,
+        brand = ?, store_type = ?, purchase_price = ?, selling_price = ?, discount_price = ?,
+        sizes_json = ?, colors_json = ?, stock_qty = ?, low_stock_threshold = ?,
+        is_featured = ?, is_bestseller = ?, is_new_arrival = ?, is_available = ?,
+        images_json = ?, description = ?, description_ur = ?
+       WHERE id = ?`,
+    ).run(
+      String(b.sku).trim(),
+      String(b.articleNumber || b.sku).trim(),
+      String(b.name).trim(),
+      String(b.nameUr ?? ''),
+      String(b.category).trim(),
+      String(b.subcategory ?? ''),
+      String(b.brand || 'Riwaj'),
+      b.storeType === 'prime_mart' ? 'prime_mart' : 'fashion',
+      Number(b.purchasePrice ?? 0),
+      Number(b.sellingPrice),
+      b.discountPrice ? Number(b.discountPrice) : null,
+      JSON.stringify(Array.isArray(b.sizes) && b.sizes.length ? b.sizes : ['Standard']),
+      JSON.stringify(Array.isArray(b.colors) && b.colors.length ? b.colors : ['Default']),
+      Number(b.stockQty ?? 0),
+      Number(b.lowStockThreshold ?? 5),
+      b.isFeatured ? 1 : 0,
+      b.isBestseller ? 1 : 0,
+      b.isNewArrival ? 1 : 0,
+      b.isAvailable === false ? 0 : 1,
+      JSON.stringify(safeImages),
+      String(b.description ?? ''),
+      String(b.descriptionUr ?? ''),
+      id,
+    );
+    logActivity(req.user!.name, req.user!.role ?? 'staff', 'Product Updated', `${b.sku} - ${b.name}`);
+    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>;
+    res.json({ product: mapProductRow(row) });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to update product.' });
+  }
 });
 
 app.delete('/api/admin/products/:id', requireStaffPermission('products'), (req: AuthedRequest, res: Response) => {
@@ -1958,10 +1991,21 @@ app.post('/api/mcp', (req: Request, res: Response) => {
       return;
     }
     if (toolName === 'track_order') {
-      const ref = typeof args.reference === 'string' ? args.reference.trim() : '';
+      const ref = typeof args.reference === 'string' ? args.reference.trim().toUpperCase() : '';
       const phone = typeof args.phone === 'string' ? args.phone.trim() : '';
+      if (ref.startsWith('JL-')) {
+        const booking = db
+          .prepare('SELECT booking_ref, booking_status, visit_date, ticket_count, total_amount, created_at FROM joyland_bookings WHERE UPPER(booking_ref) = ? AND visitor_phone = ?')
+          .get(ref, phone);
+        res.json({
+          jsonrpc: '2.0',
+          id: rpcId,
+          result: { content: [{ type: 'text', text: JSON.stringify(booking ?? { found: false }) }] },
+        });
+        return;
+      }
       const order = db
-        .prepare('SELECT order_number, order_status, payment_status, total_amount, created_at FROM orders WHERE order_number = ? AND customer_phone = ?')
+        .prepare('SELECT order_number, order_status, payment_status, total_amount, created_at FROM orders WHERE UPPER(order_number) = ? AND customer_phone = ?')
         .get(ref, phone);
       res.json({
         jsonrpc: '2.0',
@@ -1977,12 +2021,30 @@ app.post('/api/mcp', (req: Request, res: Response) => {
   res.status(404).json({ jsonrpc: '2.0', id: rpcId, error: { code: -32601, message: `Method not found: ${method}` } });
 });
 
-// ---------------- VITE / STATIC SERVING ----------------
+// ---------------- API 404 GUARD & VITE / STATIC SERVING ----------------
+
+app.all('/api/*', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+function resolveAppRoot(): string {
+  const currentFile = fileURLToPath(import.meta.url);
+  const currentDir = path.dirname(currentFile);
+  if (fs.existsSync(path.join(currentDir, 'package.json'))) {
+    return currentDir;
+  }
+  return process.cwd();
+}
 
 async function startServer() {
+  const appRoot = resolveAppRoot();
+  const currentFile = fileURLToPath(import.meta.url);
+  const distDir = fs.existsSync(path.join(appRoot, 'dist', 'index.html'))
+    ? path.join(appRoot, 'dist')
+    : path.resolve('dist');
   const isProd =
-    (process.env.NODE_ENV === 'production' || import.meta.url.endsWith('/server.js')) &&
-    fs.existsSync(path.resolve('dist'));
+    (process.env.NODE_ENV === 'production' || currentFile.endsWith('server.js')) &&
+    fs.existsSync(path.join(distDir, 'index.html'));
 
   const serveAgentReadyPage = async (
     req: Request,
@@ -2032,11 +2094,11 @@ async function startServer() {
   };
 
   if (isProd) {
-    app.use(express.static(path.resolve('dist'), { index: false }));
+    app.use(express.static(distDir, { index: false }));
     app.get('*', async (req, res, next) => {
       try {
         await serveAgentReadyPage(req, res, async () =>
-          fs.readFileSync(path.resolve('dist/index.html'), 'utf-8'),
+          fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8'),
         );
       } catch (err) {
         next(err);
@@ -2052,7 +2114,7 @@ async function startServer() {
     app.get('*', async (req, res, next) => {
       try {
         await serveAgentReadyPage(req, res, async () => {
-          const raw = fs.readFileSync(path.resolve('index.html'), 'utf-8');
+          const raw = fs.readFileSync(path.join(appRoot, 'index.html'), 'utf-8');
           return vite.transformIndexHtml(req.originalUrl, raw);
         });
       } catch (err) {
@@ -2061,9 +2123,24 @@ async function startServer() {
     });
   }
 
+  // Ensure API errors always serialize as JSON
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    if (req.path.startsWith('/api/')) {
+      const status = typeof (err as { status?: number })?.status === 'number' ? (err as { status: number }).status : 500;
+      const message = err instanceof Error ? err.message : 'Internal server error.';
+      res.status(status).json({ error: message });
+      return;
+    }
+    next(err);
+  });
+
   const port = Number(process.env.PORT ?? 3000);
   app.listen(port, '0.0.0.0', () => {
-    console.log(`Mall of Qadirabad server listening on http://localhost:${port}`);
+    console.log(`Mall of Qadirabad server listening on http://localhost:${port} (${isProd ? 'production' : 'development'})`);
   });
 }
 

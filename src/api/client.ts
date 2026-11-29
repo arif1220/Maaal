@@ -22,8 +22,23 @@ import type {
   UserSession,
 } from '../types';
 
-const RAW_API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
-const API_BASE = RAW_API_BASE === '/api' ? '' : RAW_API_BASE.replace(/\/api$/, '');
+function resolveApiBase(): string {
+  const raw = (import.meta.env.VITE_API_BASE as string | undefined)?.trim().replace(/\/+$/, '') ?? '';
+  if (!raw || raw === '/api') return '';
+
+  // Guard against stale localhost overrides on live production domains
+  if (typeof window !== 'undefined') {
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocalHost && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(raw)) {
+      return '';
+    }
+  }
+
+  return raw.replace(/\/(index\.php|api\.php|api)$/i, '');
+}
+
+const API_BASE = resolveApiBase();
 
 let authTokenInMemory: string | null = null;
 
@@ -35,7 +50,7 @@ export function getAuthToken(): string | null {
   return authTokenInMemory;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function fetchJsonResponse<T>(url: string, options: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -44,19 +59,34 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (authTokenInMemory) {
     headers.Authorization = `Bearer ${authTokenInMemory}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(url, {
     ...options,
     headers,
   });
   const contentType = res.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) {
-    throw new Error(`Unexpected response from server (${res.status})`);
+    const err = new Error(`Unexpected response from server (${res.status} on ${url})`);
+    (err as Error & { isNonJson404?: boolean }).isNonJson404 = res.status === 404;
+    throw err;
   }
   const data = await res.json();
   if (!res.ok) {
     throw new Error(typeof data?.error === 'string' ? data.error : `Request failed (${res.status})`);
   }
   return data as T;
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const primaryUrl = `${API_BASE}${path}`;
+  try {
+    return await fetchJsonResponse<T>(primaryUrl, options);
+  } catch (err) {
+    // If a custom VITE_API_BASE override fails or 404s, automatically fall back to same-origin Express /api
+    if (API_BASE && primaryUrl !== path) {
+      return fetchJsonResponse<T>(path, options);
+    }
+    throw err;
+  }
 }
 
 export const api = {

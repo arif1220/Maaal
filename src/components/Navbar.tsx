@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { Language, PageRoute, Product, UserSession } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
-import { formatPKR, getEffectivePrice, routeToPath } from '../utils/commerce';
+import { filterAndSortProducts, formatPKR, getEffectivePrice, routeToPath } from '../utils/commerce';
 
 interface NavbarProps {
   lang: Language;
   onToggleLang: () => void;
   currentRoute: PageRoute;
-  onNavigate: (route: PageRoute, product?: Product) => void;
+  onNavigate: (route: PageRoute, product?: Product, keepSearch?: boolean) => void;
   cartCount: number;
   onOpenCart: () => void;
   user: UserSession | null;
@@ -38,19 +38,14 @@ export function Navbar({
   const [promoDismissed, setPromoDismissed] = useState(false);
 
   const suggestions = searchQuery.trim()
-    ? products
-        .filter((p) => {
-          const hay = `${p.name} ${p.nameUr} ${p.sku} ${p.articleNumber} ${p.category} ${p.brand} ${p.colors.join(' ')} ${p.sizes.join(' ')}`.toLowerCase();
-          return hay.includes(searchQuery.trim().toLowerCase());
-        })
-        .slice(0, 6)
+    ? filterAndSortProducts(products, { query: searchQuery }).slice(0, 6)
     : [];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onGlobalSearch(searchQuery);
     setSearchOpen(false);
-    onNavigate('shop-all');
+    onNavigate('shop-all', undefined, true);
   };
 
   const navLinks: Array<{ route: PageRoute; label: string }> = [

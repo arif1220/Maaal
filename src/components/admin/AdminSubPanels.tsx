@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, Printer, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../api/client';
 import type {
@@ -11,8 +11,6 @@ import type {
   JoylandRide,
   MallShop,
   Order,
-  OrderStatus,
-  PaymentStatus,
   PermissionKey,
   Product,
   StaffMember,
@@ -36,16 +34,28 @@ export function AdminInventoryPanel({
   const [quantity, setQuantity] = useState(5);
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (products.length > 0 && !products.some((p) => p.id === selectedProductId)) {
+      setSelectedProductId(products[0].id);
+    }
+  }, [products, selectedProductId]);
 
   const lowStock = products.filter((p) => p.stockQty <= p.lowStockThreshold);
 
   const handleAdjust = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg(null);
-    await api.adjustInventory({ productId: selectedProductId, changeType, quantity, note });
-    setNote('');
-    setMsg('Stock level updated and logged.');
-    onRefresh();
+    setErr(null);
+    try {
+      await api.adjustInventory({ productId: selectedProductId, changeType, quantity, note });
+      setNote('');
+      setMsg('Stock level updated and logged.');
+      onRefresh();
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : 'Unable to adjust stock.');
+    }
   };
 
   return (
@@ -101,6 +111,7 @@ export function AdminInventoryPanel({
               className="h-10 w-full border border-stone-300 px-3 text-xs"
             />
             {msg && <p className="text-xs font-semibold text-emerald-700">{msg}</p>}
+            {err && <p role="alert" className="text-xs font-semibold text-red-700">{err}</p>}
             <button type="submit" className="h-10 w-full bg-[#4A0E17] text-xs font-bold uppercase text-white">
               Apply Stock Movement
             </button>
@@ -358,12 +369,23 @@ export function AdminCouponsPanel({ coupons, onRefresh }: { coupons: Coupon[]; o
 export function AdminCmsPanel({ cms, onSaved }: { cms: CmsContent; onSaved: (c: CmsContent) => void }) {
   const [draft, setDraft] = useState<CmsContent>(cms);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(cms);
+  }, [cms]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await api.updateCms(draft);
-    onSaved(res.cms);
-    setSavedMsg('Website content saved and published.');
+    setSavedMsg(null);
+    setErrMsg(null);
+    try {
+      const res = await api.updateCms(draft);
+      onSaved(res.cms);
+      setSavedMsg('Website content saved and published.');
+    } catch (error) {
+      setErrMsg(error instanceof Error ? error.message : 'Unable to save CMS changes.');
+    }
   };
 
   return (
@@ -375,6 +397,7 @@ export function AdminCmsPanel({ cms, onSaved }: { cms: CmsContent; onSaved: (c: 
         </button>
       </div>
       {savedMsg && <p className="text-xs font-semibold text-emerald-700">{savedMsg}</p>}
+      {errMsg && <p role="alert" className="text-xs font-semibold text-red-700">{errMsg}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -413,6 +436,7 @@ export function AdminCmsPanel({ cms, onSaved }: { cms: CmsContent; onSaved: (c: 
 // ---------------- REPORTS & ACCOUNTING PANEL ----------------
 export function AdminReportsPanel() {
   const [range, setRange] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
+  const [reportError, setReportError] = useState<string | null>(null);
   const [report, setReport] = useState<{
     orders: Order[];
     grossSales: number;
@@ -423,9 +447,18 @@ export function AdminReportsPanel() {
 
   const load = async (r: 'daily' | 'weekly' | 'monthly') => {
     setRange(r);
-    const res = await api.getReports(r);
-    setReport(res);
+    setReportError(null);
+    try {
+      const res = await api.getReports(r);
+      setReport(res);
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : 'Unable to generate financial report.');
+    }
   };
+
+  useEffect(() => {
+    load('monthly');
+  }, []);
 
   const exportCsv = () => {
     if (!report) return;
@@ -487,6 +520,8 @@ export function AdminReportsPanel() {
           )}
         </div>
       </div>
+
+      {reportError && <p role="alert" className="text-xs font-semibold text-red-700">{reportError}</p>}
 
       {report && (
         <>
@@ -555,6 +590,9 @@ export function AdminStaffPanel({
   const [role, setRole] = useState<StaffRole>('sales_staff');
   const [perms, setPerms] = useState<PermissionKey[]>(DEFAULT_ROLE_PERMISSIONS.sales_staff);
   const [err, setErr] = useState<string | null>(null);
+  const [resetTargetId, setResetTargetId] = useState<number | null>(null);
+  const [resetPasswordValue, setResetPasswordValue] = useState('');
+  const [staffStatusMsg, setStaffStatusMsg] = useState<string | null>(null);
 
   const handleRoleChange = (nextRole: StaffRole) => {
     setRole(nextRole);
@@ -620,6 +658,7 @@ export function AdminStaffPanel({
 
         <div className="border border-stone-200 bg-white p-5 lg:col-span-7">
           <h3 className="font-display text-xl font-bold">Staff & Permissions</h3>
+          {staffStatusMsg && <p className="mt-2 text-xs font-semibold text-emerald-700">{staffStatusMsg}</p>}
           <div className="mt-3 divide-y divide-stone-100 text-xs">
             {staff.map((s) => (
               <div key={s.id} className="py-3">
@@ -632,8 +671,13 @@ export function AdminStaffPanel({
                     <button
                       type="button"
                       onClick={async () => {
-                        await api.updateStaff(s.id, { status: s.status === 'active' ? 'disabled' : 'active' });
-                        onRefresh();
+                        setErr(null);
+                        try {
+                          await api.updateStaff(s.id, { status: s.status === 'active' ? 'disabled' : 'active' });
+                          onRefresh();
+                        } catch (error) {
+                          setErr(error instanceof Error ? error.message : 'Unable to update staff status.');
+                        }
                       }}
                       className="border border-stone-300 px-2.5 py-1 hover:bg-stone-100"
                     >
@@ -641,11 +685,11 @@ export function AdminStaffPanel({
                     </button>
                     <button
                       type="button"
-                      onClick={async () => {
-                        const nextPass = window.prompt(`Enter new password for ${s.name} (6+ chars):`);
-                        if (nextPass && nextPass.length >= 6) {
-                          await api.resetStaffPassword(s.id, nextPass);
-                        }
+                      onClick={() => {
+                        setResetTargetId(resetTargetId === s.id ? null : s.id);
+                        setResetPasswordValue('');
+                        setStaffStatusMsg(null);
+                        setErr(null);
                       }}
                       className="border border-[#4A0E17] px-2.5 py-1 text-[#4A0E17]"
                     >
@@ -653,6 +697,48 @@ export function AdminStaffPanel({
                     </button>
                   </div>
                 </div>
+                {resetTargetId === s.id && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 bg-[#FAF8F5] p-2 border border-stone-200">
+                    <input
+                      type="password"
+                      minLength={6}
+                      placeholder="New password (6+ chars)"
+                      value={resetPasswordValue}
+                      onChange={(e) => setResetPasswordValue(e.target.value)}
+                      className="h-8 flex-1 min-w-[160px] border border-stone-300 bg-white px-2 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (resetPasswordValue.length < 6) {
+                          setErr('New password must be at least 6 characters.');
+                          return;
+                        }
+                        try {
+                          await api.resetStaffPassword(s.id, resetPasswordValue);
+                          setResetTargetId(null);
+                          setResetPasswordValue('');
+                          setStaffStatusMsg(`Password updated for ${s.name}.`);
+                        } catch (error) {
+                          setErr(error instanceof Error ? error.message : 'Unable to reset password.');
+                        }
+                      }}
+                      className="h-8 bg-[#4A0E17] px-3 text-xs font-semibold text-white"
+                    >
+                      Save Password
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetTargetId(null);
+                        setResetPasswordValue('');
+                      }}
+                      className="h-8 border border-stone-300 px-2.5 text-xs"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
                 <p className="mt-1 text-[11px] text-stone-500">
                   Permissions: {s.permissions.join(', ')}
                 </p>
@@ -692,6 +778,10 @@ export function AdminJoylandPanel({
   const [priceDraft, setPriceDraft] = useState(ticketPrice);
   const [rideName, setRideName] = useState('');
   const [rideDesc, setRideDesc] = useState('');
+
+  useEffect(() => {
+    setPriceDraft(ticketPrice);
+  }, [ticketPrice]);
 
   return (
     <div className="space-y-6">

@@ -121,6 +121,7 @@ export function AdminDashboard({
 
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Order filters
   const [orderSearch, setOrderSearch] = useState('');
@@ -192,8 +193,14 @@ export function AdminDashboard({
       if (hasPermission(user.role, user.permissions, 'joyland')) {
         api.getAdminJoyland().then(setJoylandAdmin).catch(() => {});
       }
-    } catch {
-      // handled cleanly
+      setActionError(null);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to load admin workspace data.';
+      if (/unauthorized|expired|authentication required|401/i.test(message)) {
+        onLogout();
+        return;
+      }
+      setActionError(message);
     }
   };
 
@@ -286,6 +293,7 @@ export function AdminDashboard({
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     const payload: Partial<Product> = {
       sku: prodSku,
       articleNumber: prodArticle || prodSku,
@@ -309,14 +317,18 @@ export function AdminDashboard({
       isAvailable: true,
     };
 
-    if (editingProduct) {
-      await api.updateProduct(editingProduct.id, payload);
-    } else {
-      await api.createProduct(payload);
+    try {
+      if (editingProduct) {
+        await api.updateProduct(editingProduct.id, payload);
+      } else {
+        await api.createProduct(payload);
+      }
+      setShowProductForm(false);
+      onRefreshGlobalData();
+      loadAdminModules();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to save product.');
     }
-    setShowProductForm(false);
-    onRefreshGlobalData();
-    loadAdminModules();
   };
 
   // ---------------- UNAUTHENTICATED STAFF / ADMIN GATE ----------------
@@ -518,8 +530,12 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={async () => {
-                        await api.markAllNotificationsRead();
-                        loadAdminModules();
+                        try {
+                          await api.markAllNotificationsRead();
+                          loadAdminModules();
+                        } catch (err) {
+                          setActionError(err instanceof Error ? err.message : 'Unable to mark notifications read.');
+                        }
                       }}
                       className="text-xs font-semibold text-[#4A0E17] hover:underline"
                     >
@@ -548,6 +564,19 @@ export function AdminDashboard({
               )}
             </div>
           </div>
+
+          {actionError && (
+            <div role="alert" className="no-print mb-5 flex items-center justify-between border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                onClick={() => setActionError(null)}
+                className="ml-4 font-bold uppercase text-red-700 hover:underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {/* TAB: OVERVIEW */}
           {activeTab === 'overview' && summary && (
@@ -693,9 +722,14 @@ export function AdminDashboard({
                           <button
                             type="button"
                             onClick={async () => {
-                              await api.deleteProduct(p.id);
-                              onRefreshGlobalData();
-                              loadAdminModules();
+                              setActionError(null);
+                              try {
+                                await api.deleteProduct(p.id);
+                                onRefreshGlobalData();
+                                loadAdminModules();
+                              } catch (err) {
+                                setActionError(err instanceof Error ? err.message : 'Unable to delete product.');
+                              }
                             }}
                             aria-label={`Delete ${p.name}`}
                             className="text-stone-400 hover:text-red-700"
@@ -756,8 +790,13 @@ export function AdminDashboard({
                             aria-label={`Payment status for ${o.orderNumber}`}
                             value={o.paymentStatus}
                             onChange={async (e) => {
-                              await api.updateOrderStatus(o.id, { paymentStatus: e.target.value as PaymentStatus });
-                              loadAdminModules();
+                              setActionError(null);
+                              try {
+                                await api.updateOrderStatus(o.id, { paymentStatus: e.target.value as PaymentStatus });
+                                loadAdminModules();
+                              } catch (err) {
+                                setActionError(err instanceof Error ? err.message : 'Unable to update payment status.');
+                              }
                             }}
                             className="mt-1 border border-stone-300 px-1.5 py-0.5 text-[11px]"
                           >
@@ -771,9 +810,14 @@ export function AdminDashboard({
                             aria-label={`Order status for ${o.orderNumber}`}
                             value={o.orderStatus}
                             onChange={async (e) => {
-                              await api.updateOrderStatus(o.id, { orderStatus: e.target.value as OrderStatus });
-                              loadAdminModules();
-                              onRefreshGlobalData();
+                              setActionError(null);
+                              try {
+                                await api.updateOrderStatus(o.id, { orderStatus: e.target.value as OrderStatus });
+                                loadAdminModules();
+                                onRefreshGlobalData();
+                              } catch (err) {
+                                setActionError(err instanceof Error ? err.message : 'Unable to update order status.');
+                              }
                             }}
                             className="h-8 border border-stone-300 px-2 text-xs font-semibold"
                           >

@@ -388,7 +388,7 @@ export function buildMcpServerCard(origin: string) {
           type: 'object',
           required: ['reference', 'phone'],
           properties: {
-            reference: { type: 'string', description: 'Order number (MQ-...) or Joyland booking reference (JYL-...)' },
+            reference: { type: 'string', description: 'Order number (MQ-...) or Joyland booking reference (JL-...)' },
             phone: { type: 'string', description: 'Customer phone number' },
           },
         },

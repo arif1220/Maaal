@@ -109,15 +109,18 @@ export function registerWebMcpTools(ctx: WebMcpContextData): void {
         type: 'object',
         required: ['reference', 'phone'],
         properties: {
-          reference: { type: 'string', description: 'Order number (MQ-...) or Joyland booking code (JYL-...)' },
+          reference: { type: 'string', description: 'Order number (MQ-...) or Joyland booking code (JL-...)' },
           phone: { type: 'string', description: 'Customer phone number' },
         },
       },
       execute: async (args) => {
-        const ref = typeof args?.reference === 'string' ? args.reference.trim() : '';
+        const ref = typeof args?.reference === 'string' ? args.reference.trim().toUpperCase() : '';
         const phone = typeof args?.phone === 'string' ? args.phone.trim() : '';
         if (!ref || !phone) {
           return { error: 'Both reference and phone are required.' };
+        }
+        if (ref.startsWith('JL-')) {
+          return api.lookupJoylandBooking(ref, phone);
         }
         return api.trackOrder(ref, phone);
       },

@@ -60,7 +60,9 @@ export default function App() {
   const [route, setRoute] = useState<PageRoute>(initialLocation.route ?? 'home');
   const [pendingProductId, setPendingProductId] = useState<number | undefined>(initialLocation.productId);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() =>
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('q') ?? '' : '',
+  );
 
   const [products, setProducts] = useState<Product[]>([]);
   const [cms, setCms] = useState<CmsContent>(INITIAL_CMS);
@@ -142,14 +144,17 @@ export default function App() {
     }
   }, [route, selectedProduct]);
 
-  const navigate = (nextRoute: PageRoute, product?: Product) => {
+  const navigate = (nextRoute: PageRoute, product?: Product, keepSearch = false) => {
     if (product) {
       setSelectedProduct(product);
       setPendingProductId(undefined);
     }
+    if (!keepSearch && !product) {
+      setSearchQuery('');
+    }
     setRoute(nextRoute);
     const nextPath = routeToPath(nextRoute, product?.id);
-    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+    if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
       window.history.pushState({ route: nextRoute }, '', nextPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -160,7 +165,7 @@ export default function App() {
       getProducts: () => productsRef.current,
       getShops: () => shopsRef.current,
       getJoyland: () => joylandRef.current,
-      onNavigate: navigate,
+      onNavigate: (nextRoute, product) => navigate(nextRoute, product, nextRoute === 'shop-all'),
       onGlobalSearch: setSearchQuery,
     });
   }, []);
@@ -320,6 +325,7 @@ export default function App() {
 
         {route === 'product' && selectedProduct && (
           <ProductDetailView
+            key={selectedProduct.id}
             product={selectedProduct}
             relatedProducts={products.filter(
               (p) => p.id !== selectedProduct.id && p.category === selectedProduct.category,
