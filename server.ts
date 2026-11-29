@@ -1498,6 +1498,42 @@ app.patch('/api/admin/customers/:id/status', requireStaffPermission('customers')
   res.json({ ok: true });
 });
 
+app.post('/api/admin/customers/:id/grant-admin', requireStaffPermission('staff'), (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'Valid user ID required.' });
+    return;
+  }
+  const existing = db.prepare('SELECT id, name, email, account_type, role FROM users WHERE id = ?').get(id) as
+    | { id: number; name: string; email: string; account_type: string; role: string | null }
+    | undefined;
+  if (!existing) {
+    res.status(404).json({ error: 'User not found.' });
+    return;
+  }
+
+  db.prepare(
+    `UPDATE users
+     SET account_type = 'staff', role = 'admin', permissions_json = ?, status = 'active'
+     WHERE id = ?`,
+  ).run(JSON.stringify(DEFAULT_ROLE_PERMISSIONS.admin), id);
+
+  createNotification(
+    'customer',
+    'new_customer',
+    'Admin Access Granted',
+    'Your account now has full Admin Portal access at /admin.',
+    id,
+  );
+  logActivity(
+    req.user!.name,
+    req.user!.role ?? 'admin',
+    'Customer Granted Admin Access',
+    `${existing.name} (${existing.email}) promoted to Admin`,
+  );
+  res.json({ ok: true, staffId: id });
+});
+
 app.get('/api/admin/customers/:id/orders', requireStaffPermission('customers'), (req: Request, res: Response) => {
   const rows = db
     .prepare('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC')

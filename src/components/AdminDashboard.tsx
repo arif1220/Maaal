@@ -856,7 +856,12 @@ export function AdminDashboard({
           )}
 
           {activeTab === 'customers' && (
-            <AdminCustomersPanel customers={customers} inquiries={inquiries} onRefresh={loadAdminModules} />
+            <AdminCustomersPanel
+              customers={customers}
+              inquiries={inquiries}
+              canGrantAdmin={hasPermission(user.role, user.permissions, 'staff')}
+              onRefresh={loadAdminModules}
+            />
           )}
 
           {activeTab === 'coupons' && (

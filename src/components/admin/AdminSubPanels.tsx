@@ -181,56 +181,99 @@ export function AdminInventoryPanel({
 export function AdminCustomersPanel({
   customers,
   inquiries,
+  canGrantAdmin = false,
   onRefresh,
 }: {
   customers: CustomerRecord[];
   inquiries: Inquiry[];
+  canGrantAdmin?: boolean;
   onRefresh: () => void;
 }) {
   const [selectedOrders, setSelectedOrders] = useState<Order[] | null>(null);
   const [selectedName, setSelectedName] = useState('');
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   const viewHistory = async (c: CustomerRecord) => {
-    const res = await api.getCustomerOrders(c.id);
-    setSelectedName(c.name);
-    setSelectedOrders(res.orders);
+    setErrMsg(null);
+    try {
+      const res = await api.getCustomerOrders(c.id);
+      setSelectedName(c.name);
+      setSelectedOrders(res.orders);
+    } catch (err) {
+      setErrMsg(err instanceof Error ? err.message : 'Unable to load customer order history.');
+    }
+  };
+
+  const handleGrantAdmin = async (c: CustomerRecord) => {
+    setErrMsg(null);
+    setStatusMsg(null);
+    setBusyId(c.id);
+    try {
+      await api.grantCustomerAdmin(c.id);
+      setStatusMsg(`Admin access granted to ${c.name} (${c.email}). They can now sign in at /admin and manage roles under Staff & Roles.`);
+      onRefresh();
+    } catch (err) {
+      setErrMsg(err instanceof Error ? err.message : 'Unable to grant admin access.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
     <div className="space-y-6">
       <div className="border border-stone-200 bg-white p-5">
         <h3 className="font-display text-xl font-bold">Registered Customers ({customers.length})</h3>
+        {statusMsg && <p className="mt-2 border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">{statusMsg}</p>}
+        {errMsg && <p role="alert" className="mt-2 border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">{errMsg}</p>}
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-stone-200 uppercase text-stone-500">
-                <th className="py-2">Customer</th>
-                <th className="py-2">Contact</th>
-                <th className="py-2">City</th>
-                <th className="py-2 text-right">Orders</th>
-                <th className="py-2 text-right">Total Spent</th>
-                <th className="py-2">Status</th>
-                <th className="py-2 text-right">Actions</th>
+                <th className="py-2 pr-3">Customer</th>
+                <th className="px-3 py-2">Contact</th>
+                <th className="px-3 py-2">City</th>
+                <th className="px-3 py-2 text-right">Orders</th>
+                <th className="px-3 py-2 text-right">Total Spent</th>
+                <th className="px-3 py-2">Status</th>
+                <th className="py-2 pl-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {customers.map((c) => (
                 <tr key={c.id}>
-                  <td className="py-2.5 font-semibold">{c.name}</td>
-                  <td className="py-2.5">{c.email}<br /><span className="font-mono-tabular text-stone-500">{c.phone}</span></td>
-                  <td className="py-2.5">{c.city}</td>
-                  <td className="font-mono-tabular py-2.5 text-right">{c.orderCount}</td>
-                  <td className="font-mono-tabular py-2.5 text-right font-semibold">{formatPKR(c.totalSpent)}</td>
-                  <td className="py-2.5 uppercase">{c.status}</td>
-                  <td className="py-2.5 text-right space-x-2">
+                  <td className="py-2.5 pr-3 font-semibold">{c.name}</td>
+                  <td className="px-3 py-2.5">{c.email}<br /><span className="font-mono-tabular text-stone-500">{c.phone}</span></td>
+                  <td className="px-3 py-2.5">{c.city}</td>
+                  <td className="font-mono-tabular px-3 py-2.5 text-right">{c.orderCount}</td>
+                  <td className="font-mono-tabular px-3 py-2.5 text-right font-semibold">{formatPKR(c.totalSpent)}</td>
+                  <td className="px-3 py-2.5 uppercase">{c.status}</td>
+                  <td className="py-2.5 pl-3 text-right space-x-2 whitespace-nowrap">
+                    {canGrantAdmin && (
+                      <button
+                        type="button"
+                        disabled={busyId === c.id}
+                        onClick={() => handleGrantAdmin(c)}
+                        aria-label={`Make ${c.name} Admin`}
+                        className="bg-[#4A0E17] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#631420] disabled:opacity-50"
+                      >
+                        {busyId === c.id ? 'Granting...' : 'Admin'}
+                      </button>
+                    )}
                     <button type="button" onClick={() => viewHistory(c)} className="text-[#4A0E17] font-semibold hover:underline">
                       History
                     </button>
                     <button
                       type="button"
                       onClick={async () => {
-                        await api.updateCustomerStatus(c.id, c.status === 'active' ? 'disabled' : 'active');
-                        onRefresh();
+                        setErrMsg(null);
+                        try {
+                          await api.updateCustomerStatus(c.id, c.status === 'active' ? 'disabled' : 'active');
+                          onRefresh();
+                        } catch (err) {
+                          setErrMsg(err instanceof Error ? err.message : 'Unable to update customer status.');
+                        }
                       }}
                       className="text-stone-600 hover:underline"
                     >
@@ -281,8 +324,13 @@ export function AdminCustomersPanel({
                 <select
                   value={inq.status}
                   onChange={async (e) => {
-                    await api.updateInquiryStatus(inq.id, e.target.value as Inquiry['status']);
-                    onRefresh();
+                    setErrMsg(null);
+                    try {
+                      await api.updateInquiryStatus(inq.id, e.target.value as Inquiry['status']);
+                      onRefresh();
+                    } catch (err) {
+                      setErrMsg(err instanceof Error ? err.message : 'Unable to update inquiry status.');
+                    }
                   }}
                   className="h-8 border border-stone-300 px-2 text-xs"
                 >

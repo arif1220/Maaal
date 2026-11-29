@@ -236,6 +236,10 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),
+  grantCustomerAdmin: (id: number) =>
+    request<{ ok: boolean; staffId: number }>(`/api/admin/customers/${id}/grant-admin`, {
+      method: 'POST',
+    }),
   getCustomerOrders: (id: number) => request<{ orders: Order[] }>(`/api/admin/customers/${id}/orders`),
   getCoupons: () => request<{ coupons: Coupon[] }>('/api/admin/coupons'),
   createCoupon: (payload: Omit<Coupon, 'id' | 'usedCount'>) =>
