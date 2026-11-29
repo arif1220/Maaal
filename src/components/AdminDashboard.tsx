@@ -92,6 +92,7 @@ export function AdminDashboard({
   onBackToStorefront,
 }: AdminDashboardProps) {
   const [bootstrap, setBootstrap] = useState<{ hasClaimedAdmin: boolean; hasEnvPasscode: boolean } | null>(null);
+  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const [claimName, setClaimName] = useState('Ch. Moazzam Shahzad');
   const [claimEmail, setClaimEmail] = useState('qadirabadmall@gmail.com');
   const [claimPhone, setClaimPhone] = useState('0310-6123531');
@@ -152,7 +153,15 @@ export function AdminDashboard({
 
   useEffect(() => {
     if (!isStaff) {
-      api.getBootstrapStatus().then(setBootstrap).catch(() => {});
+      api
+        .getBootstrapStatus()
+        .then((res) => {
+          setBootstrap(res);
+          setBootstrapError(null);
+        })
+        .catch((err) => {
+          setBootstrapError(err instanceof Error ? err.message : 'Unable to reach server API.');
+        });
     }
   }, [isStaff]);
 
@@ -336,6 +345,12 @@ export function AdminDashboard({
               ? 'Create the primary Administrator account to initialize role-based access control.'
               : 'Sign in with your authorized staff or administrator credentials.'}
           </p>
+
+          {bootstrapError && (
+            <p className="mt-3 border border-amber-500/40 bg-amber-950/50 px-3 py-2 text-xs text-amber-200">
+              API Connection Notice: {bootstrapError}
+            </p>
+          )}
 
           {showClaimForm ? (
             <form onSubmit={handleClaimAdmin} className="mt-6 space-y-4">

@@ -11,7 +11,7 @@
 - `server.ts` & `server/` — Local Node.js + Express + `node:sqlite` server for development & preview.
 - `php-api/` — PHP 8.2+ REST API with PDO prepared statements for **Hostinger VIP Shared Hosting** (no Node.js, Docker, or Redis required).
 - `database/schema.sql` — MySQL 8.0 / MariaDB schema and initial seed records.
-- `public/.htaccess` — Apache rewrite rules for HTTPS, `/api/*` routing, and SPA fallback.
+- `php-api/htaccess.apache` — Apache rewrite rules (copy to `public_html/.htaccess` if using PHP shared hosting instead of Node.js).
 - `docs/API.md` — Complete REST API specification.
 
 ## Local Development
@@ -54,7 +54,7 @@ npx --yes tsx --test src/utils/commerce.test.ts
    - Open **phpMyAdmin** and import `database/schema.sql`.
 
 3. **Upload Files to `public_html`:**
-   - Upload all contents of `dist/` directly into `public_html/` (ensure `.htaccess` from `public/.htaccess` is present in `public_html/.htaccess`).
+   - Upload all contents of `dist/` directly into `public_html/` (and copy `php-api/htaccess.apache` to `public_html/.htaccess` for Apache PHP routing).
    - Upload `php-api/` into `public_html/api/`.
 
 4. **Configure Environment Secrets:**
