@@ -3,6 +3,7 @@ import { CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
 import { api } from '../api/client';
 import type { CmsContent, Language, PageRoute } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
+import { routeToPath } from '../utils/commerce';
 import { ResilientImage } from './ResilientImage';
 
 export function AboutUsView({ cms, lang }: { cms: CmsContent; lang: Language }) {
@@ -86,14 +87,24 @@ export function ContactUsView({ cms, lang }: { cms: CmsContent; lang: Language }
               <Phone className="mt-0.5 h-4 w-4 text-[#4A0E17]" />
               <div>
                 <p className="font-semibold">Telephone & WhatsApp</p>
-                <p className="font-mono-tabular text-stone-600">{cms.contactPhone}</p>
+                <a
+                  href={`tel:${cms.contactPhone.replace(/[^\d+]/g, '').replace(/^0/, '+92')}`}
+                  className="font-mono-tabular text-stone-600 underline decoration-[#C8A24E]/60 hover:text-[#4A0E17]"
+                >
+                  {cms.contactPhone}
+                </a>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 h-4 w-4 text-[#4A0E17]" />
               <div>
                 <p className="font-semibold">Official Email</p>
-                <p className="text-stone-600">{cms.contactEmail}</p>
+                <a
+                  href={`mailto:${cms.contactEmail}`}
+                  className="text-stone-600 underline decoration-[#C8A24E]/60 hover:text-[#4A0E17]"
+                >
+                  {cms.contactEmail}
+                </a>
               </div>
             </div>
           </div>
@@ -183,6 +194,20 @@ export function PrivacyView({ lang }: { lang: Language }) {
 
 export function Footer({ cms, lang, onNavigate }: { cms: CmsContent; lang: Language; onNavigate: (r: PageRoute) => void }) {
   const t = TRANSLATIONS[lang];
+  const telHref = `tel:${cms.contactPhone.replace(/[^\d+]/g, '').replace(/^0/, '+92')}`;
+  const navAnchor = (route: PageRoute, label: string) => (
+    <a
+      href={routeToPath(route)}
+      onClick={(e) => {
+        e.preventDefault();
+        onNavigate(route);
+      }}
+      className="hover:text-[#DFC070]"
+    >
+      {label}
+    </a>
+  );
+
   return (
     <footer className="no-print border-t border-[#C8A24E]/30 bg-[#0B0B0E] text-[#FAF8F5]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
@@ -201,39 +226,41 @@ export function Footer({ cms, lang, onNavigate }: { cms: CmsContent; lang: Langu
           <p className="mt-4 text-xs leading-relaxed text-stone-400">
             {cms.contactAddress}
             <br />
-            {cms.contactPhone} · {cms.contactEmail}
+            <a href={telHref} className="hover:text-[#DFC070]">{cms.contactPhone}</a>
+            {' · '}
+            <a href={`mailto:${cms.contactEmail}`} className="hover:text-[#DFC070]">{cms.contactEmail}</a>
           </p>
         </div>
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#DFC070]">Collections</p>
           <ul className="mt-3 space-y-2 text-xs text-stone-300">
-            <li><button type="button" onClick={() => onNavigate('mens')} className="hover:text-[#DFC070]">{t.mensWear}</button></li>
-            <li><button type="button" onClick={() => onNavigate('womens')} className="hover:text-[#DFC070]">{t.womensWear}</button></li>
-            <li><button type="button" onClick={() => onNavigate('kids')} className="hover:text-[#DFC070]">{t.kidsCollection}</button></li>
-            <li><button type="button" onClick={() => onNavigate('accessories')} className="hover:text-[#DFC070]">{t.accessories}</button></li>
-            <li><button type="button" onClick={() => onNavigate('sale')} className="hover:text-[#DFC070]">{t.saleDiscounts}</button></li>
+            <li>{navAnchor('mens', t.mensWear)}</li>
+            <li>{navAnchor('womens', t.womensWear)}</li>
+            <li>{navAnchor('kids', t.kidsCollection)}</li>
+            <li>{navAnchor('accessories', t.accessories)}</li>
+            <li>{navAnchor('sale', t.saleDiscounts)}</li>
           </ul>
         </div>
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#DFC070]">Mall Destinations</p>
           <ul className="mt-3 space-y-2 text-xs text-stone-300">
-            <li><button type="button" onClick={() => onNavigate('prime-mart')} className="hover:text-[#DFC070]">{t.navPrimeMart}</button></li>
-            <li><button type="button" onClick={() => onNavigate('joyland')} className="hover:text-[#DFC070]">{t.navJoyland}</button></li>
-            <li><button type="button" onClick={() => onNavigate('directory')} className="hover:text-[#DFC070]">{t.navDirectory}</button></li>
-            <li><button type="button" onClick={() => onNavigate('track-order')} className="hover:text-[#DFC070]">{t.navTrack}</button></li>
-            <li><button type="button" onClick={() => onNavigate('admin')} className="hover:text-[#DFC070]">{t.adminPortal}</button></li>
+            <li>{navAnchor('prime-mart', t.navPrimeMart)}</li>
+            <li>{navAnchor('joyland', t.navJoyland)}</li>
+            <li>{navAnchor('directory', t.navDirectory)}</li>
+            <li>{navAnchor('track-order', t.navTrack)}</li>
+            <li>{navAnchor('admin', t.adminPortal)}</li>
           </ul>
         </div>
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#DFC070]">Client Care & Policies</p>
           <ul className="mt-3 space-y-2 text-xs text-stone-300">
-            <li><button type="button" onClick={() => onNavigate('about')} className="hover:text-[#DFC070]">{t.aboutTitle}</button></li>
-            <li><button type="button" onClick={() => onNavigate('contact')} className="hover:text-[#DFC070]">{t.contactTitle}</button></li>
-            <li><button type="button" onClick={() => onNavigate('terms')} className="hover:text-[#DFC070]">{t.termsTitle}</button></li>
-            <li><button type="button" onClick={() => onNavigate('privacy')} className="hover:text-[#DFC070]">{t.privacyTitle}</button></li>
+            <li>{navAnchor('about', t.aboutTitle)}</li>
+            <li>{navAnchor('contact', t.contactTitle)}</li>
+            <li>{navAnchor('terms', t.termsTitle)}</li>
+            <li>{navAnchor('privacy', t.privacyTitle)}</li>
           </ul>
         </div>
       </div>

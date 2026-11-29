@@ -15,10 +15,26 @@ import {
 import {
   calculateCartTotals,
   DEFAULT_ROLE_PERMISSIONS,
+  filterAndSortProducts,
+  formatPKR,
+  getEffectivePrice,
   hasPermission,
   isSafeUrl,
 } from './src/utils/commerce';
-import type { CmsContent, Coupon, OrderStatus, PaymentMethod, PaymentStatus, PermissionKey, StaffRole } from './src/types';
+import {
+  build404Html,
+  buildLinkHeader,
+  buildLlmsTxt,
+  buildMarkdownForRoute,
+  buildMcpServerCard,
+  buildRobotsTxt,
+  buildSitemapXml,
+  getRouteMeta,
+  injectAgentReadyHtml,
+  resolveBaseOrigin,
+  type AgentSiteContext,
+} from './server/agentReady';
+import type { CmsContent, Coupon, JoylandRide, MallShop, OrderStatus, PaymentMethod, PaymentStatus, PermissionKey, Product, StaffRole } from './src/types';
 
 seedDatabase();
 
@@ -1808,28 +1824,241 @@ app.get('/api/admin/reports', requireStaffPermission('reports'), (req: Request, 
   });
 });
 
+// ---------------- AGENT-READY DISCOVERY, SSR & MCP ----------------
+
+function buildAgentContext(req: Request): AgentSiteContext {
+  const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host) as string | undefined;
+  const protoHeader = (req.headers['x-forwarded-proto'] || req.protocol) as string | undefined;
+  const origin = resolveBaseOrigin(undefined, hostHeader, protoHeader);
+  const cms = getSetting<CmsContent>('cms_content', DEFAULT_CMS);
+  const productRows = db
+    .prepare('SELECT * FROM products ORDER BY is_featured DESC, id DESC')
+    .all() as Array<Record<string, unknown>>;
+  const products = productRows.map(mapProductRow) as Product[];
+  const shopRows = db
+    .prepare('SELECT * FROM mall_shops ORDER BY floor ASC, id ASC')
+    .all() as Array<Record<string, unknown>>;
+  const shops: MallShop[] = shopRows.map((s) => ({
+    id: Number(s.id),
+    name: String(s.name),
+    category: String(s.category),
+    floor: String(s.floor),
+    unitNumber: String(s.unit_number),
+    description: String(s.description),
+    phone: String(s.phone),
+    image: String(s.image),
+    isOpen: Boolean(s.is_open),
+  }));
+  const rideRows = db.prepare('SELECT * FROM joyland_rides ORDER BY id ASC').all() as Array<Record<string, unknown>>;
+  const rides: JoylandRide[] = rideRows.map((r) => ({
+    id: Number(r.id),
+    name: String(r.name),
+    nameUr: String(r.name_ur ?? ''),
+    description: String(r.description),
+    ageGroup: String(r.age_group),
+    durationMinutes: Number(r.duration_minutes),
+    isActive: Boolean(r.is_active),
+  }));
+
+  return { origin, cms, products, shops, rides };
+}
+
+app.get('/robots.txt', (req: Request, res: Response) => {
+  const ctx = buildAgentContext(req);
+  res.type('text/plain; charset=utf-8').send(buildRobotsTxt(ctx.origin));
+});
+
+app.get('/sitemap.xml', (req: Request, res: Response) => {
+  const ctx = buildAgentContext(req);
+  res.type('application/xml; charset=utf-8').send(buildSitemapXml(ctx.origin, ctx.products));
+});
+
+app.get('/llms.txt', (req: Request, res: Response) => {
+  const ctx = buildAgentContext(req);
+  res.type('text/plain; charset=utf-8').send(buildLlmsTxt(ctx));
+});
+
+app.get('/.well-known/mcp/server-card.json', (req: Request, res: Response) => {
+  const ctx = buildAgentContext(req);
+  res.type('application/json; charset=utf-8').json(buildMcpServerCard(ctx.origin));
+});
+
+app.post('/api/mcp', (req: Request, res: Response) => {
+  const { jsonrpc, id, method, params } = req.body ?? {};
+  const ctx = buildAgentContext(req);
+  const rpcId = id ?? null;
+
+  if (jsonrpc !== '2.0' || typeof method !== 'string') {
+    res.status(400).json({ jsonrpc: '2.0', id: rpcId, error: { code: -32600, message: 'Invalid JSON-RPC request' } });
+    return;
+  }
+
+  if (method === 'initialize') {
+    res.json({
+      jsonrpc: '2.0',
+      id: rpcId,
+      result: {
+        protocolVersion: '2025-03-26',
+        serverInfo: { name: 'mall-of-qadirabad', version: '1.0.0' },
+        capabilities: { tools: { listChanged: false } },
+      },
+    });
+    return;
+  }
+
+  if (method === 'tools/list') {
+    res.json({ jsonrpc: '2.0', id: rpcId, result: { tools: buildMcpServerCard(ctx.origin).tools } });
+    return;
+  }
+
+  if (method === 'tools/call') {
+    const toolName = params?.name;
+    const args = (params?.arguments ?? {}) as Record<string, unknown>;
+    if (toolName === 'search_products') {
+      const items = filterAndSortProducts(ctx.products, {
+        query: typeof args.query === 'string' ? args.query : '',
+        category: typeof args.category === 'string' ? args.category : undefined,
+        maxPrice: typeof args.maxPrice === 'number' ? args.maxPrice : undefined,
+      })
+        .slice(0, 12)
+        .map((p) => ({
+          id: p.id,
+          sku: p.sku,
+          name: p.name,
+          category: p.category,
+          brand: p.brand,
+          pricePKR: getEffectivePrice(p),
+          formattedPrice: formatPKR(getEffectivePrice(p)),
+          url: `${ctx.origin}/product/${p.id}`,
+        }));
+      res.json({ jsonrpc: '2.0', id: rpcId, result: { content: [{ type: 'text', text: JSON.stringify(items) }] } });
+      return;
+    }
+    if (toolName === 'list_mall_directory') {
+      res.json({
+        jsonrpc: '2.0',
+        id: rpcId,
+        result: { content: [{ type: 'text', text: JSON.stringify(ctx.shops.filter((s) => s.isOpen)) }] },
+      });
+      return;
+    }
+    if (toolName === 'get_joyland_info') {
+      res.json({
+        jsonrpc: '2.0',
+        id: rpcId,
+        result: {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ ticketPricePKR: ctx.cms.joylandTicketPrice, rides: ctx.rides.filter((r) => r.isActive) }),
+            },
+          ],
+        },
+      });
+      return;
+    }
+    if (toolName === 'track_order') {
+      const ref = typeof args.reference === 'string' ? args.reference.trim() : '';
+      const phone = typeof args.phone === 'string' ? args.phone.trim() : '';
+      const order = db
+        .prepare('SELECT order_number, order_status, payment_status, total_amount, created_at FROM orders WHERE order_number = ? AND customer_phone = ?')
+        .get(ref, phone);
+      res.json({
+        jsonrpc: '2.0',
+        id: rpcId,
+        result: { content: [{ type: 'text', text: JSON.stringify(order ?? { found: false }) }] },
+      });
+      return;
+    }
+    res.status(404).json({ jsonrpc: '2.0', id: rpcId, error: { code: -32601, message: `Unknown tool: ${String(toolName)}` } });
+    return;
+  }
+
+  res.status(404).json({ jsonrpc: '2.0', id: rpcId, error: { code: -32601, message: `Method not found: ${method}` } });
+});
+
 // ---------------- VITE / STATIC SERVING ----------------
 
 async function startServer() {
   const isProd =
     (process.env.NODE_ENV === 'production' || import.meta.url.endsWith('/server.js')) &&
     fs.existsSync(path.resolve('dist'));
-  if (isProd) {
-    app.use(express.static(path.resolve('dist')));
-    app.get('*', (req, res) => {
-      if (req.path.startsWith('/api/')) {
-        res.status(404).json({ error: 'API endpoint not found.' });
-        return;
+
+  const serveAgentReadyPage = async (
+    req: Request,
+    res: Response,
+    getTemplate: () => Promise<string>,
+  ) => {
+    if (req.path.startsWith('/api/')) {
+      res.status(404).json({ error: 'API endpoint not found.' });
+      return;
+    }
+    const hasAssetExtension =
+      /\.[a-zA-Z0-9]+$/.test(req.path) &&
+      !req.path.toLowerCase().endsWith('.md') &&
+      !req.path.toLowerCase().endsWith('.html');
+    if (hasAssetExtension) {
+      res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+      return;
+    }
+
+    const ctx = buildAgentContext(req);
+    const meta = getRouteMeta(req.path, ctx);
+    const wantsMarkdown =
+      req.path.toLowerCase().endsWith('.md') ||
+      (typeof req.headers.accept === 'string' && req.headers.accept.toLowerCase().includes('text/markdown'));
+
+    res.setHeader('Vary', 'Accept');
+
+    if (!meta.isValid) {
+      if (wantsMarkdown) {
+        res.status(404).type('text/markdown; charset=utf-8').send(buildMarkdownForRoute(req.path, ctx));
+      } else {
+        res.status(404).type('text/html; charset=utf-8').send(build404Html(ctx.origin, req.path));
       }
-      res.sendFile(path.resolve('dist/index.html'));
+      return;
+    }
+
+    res.setHeader('Link', buildLinkHeader(ctx.origin));
+
+    if (wantsMarkdown) {
+      res.status(200).type('text/markdown; charset=utf-8').send(buildMarkdownForRoute(req.path, ctx));
+      return;
+    }
+
+    const template = await getTemplate();
+    const html = injectAgentReadyHtml(template, req.path, ctx);
+    res.status(200).type('text/html; charset=utf-8').send(html);
+  };
+
+  if (isProd) {
+    app.use(express.static(path.resolve('dist'), { index: false }));
+    app.get('*', async (req, res, next) => {
+      try {
+        await serveAgentReadyPage(req, res, async () =>
+          fs.readFileSync(path.resolve('dist/index.html'), 'utf-8'),
+        );
+      } catch (err) {
+        next(err);
+      }
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.get('*', async (req, res, next) => {
+      try {
+        await serveAgentReadyPage(req, res, async () => {
+          const raw = fs.readFileSync(path.resolve('index.html'), 'utf-8');
+          return vite.transformIndexHtml(req.originalUrl, raw);
+        });
+      } catch (err) {
+        next(err);
+      }
+    });
   }
 
   const port = Number(process.env.PORT ?? 3000);

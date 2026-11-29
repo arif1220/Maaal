@@ -9,6 +9,8 @@ import {
   getEffectivePrice,
   hasPermission,
   isSafeUrl,
+  pathToRoute,
+  routeToPath,
 } from './commerce';
 import type { CartItem, Coupon, Product } from '../types';
 
@@ -139,4 +141,14 @@ test('RBAC permission and safe URL checks enforce security boundaries', () => {
   assert.equal(isSafeUrl('/src/assets/images/test.jpg'), true);
   assert.equal(isSafeUrl('https://mallofqadirabad.com/'), true);
   assert.equal(isSafeUrl('javascript:alert(1)'), false);
+});
+
+test('routeToPath and pathToRoute map storefront routes cleanly and reject unknown paths', () => {
+  assert.equal(routeToPath('home'), '/');
+  assert.equal(routeToPath('about'), '/about');
+  assert.equal(routeToPath('product', 42), '/product/42');
+  assert.deepEqual(pathToRoute('/'), { route: 'home' });
+  assert.deepEqual(pathToRoute('/about/'), { route: 'about' });
+  assert.deepEqual(pathToRoute('/product/42'), { route: 'product', productId: 42 });
+  assert.deepEqual(pathToRoute('/missing-url-xyz'), { route: null });
 });

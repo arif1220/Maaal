@@ -1,4 +1,4 @@
-import type { CartItem, Coupon, PermissionKey, Product, StaffRole } from '../types';
+import type { CartItem, Coupon, PageRoute, PermissionKey, Product, StaffRole } from '../types';
 
 export function formatPKR(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
@@ -216,3 +216,51 @@ export function isSafeUrl(url: string): boolean {
     return false;
   }
 }
+
+const STATIC_ROUTE_SLUGS: Record<Exclude<PageRoute, 'home' | 'product'>, string> = {
+  mens: '/mens',
+  womens: '/womens',
+  kids: '/kids',
+  accessories: '/accessories',
+  'new-arrivals': '/new-arrivals',
+  'best-sellers': '/best-sellers',
+  sale: '/sale',
+  'shop-all': '/shop-all',
+  cart: '/cart',
+  checkout: '/checkout',
+  login: '/login',
+  account: '/account',
+  'track-order': '/track-order',
+  joyland: '/joyland',
+  'prime-mart': '/prime-mart',
+  directory: '/directory',
+  about: '/about',
+  contact: '/contact',
+  terms: '/terms',
+  privacy: '/privacy',
+  admin: '/admin',
+};
+
+export function routeToPath(route: PageRoute, productId?: number): string {
+  if (route === 'home') return '/';
+  if (route === 'product') return productId ? `/product/${productId}` : '/shop-all';
+  return STATIC_ROUTE_SLUGS[route] ?? '/';
+}
+
+export function pathToRoute(pathname: string): { route: PageRoute | null; productId?: number } {
+  const clean = pathname.replace(/\.md$/i, '').replace(/\/+$/, '') || '/';
+  if (clean === '/' || clean === '/index' || clean === '/index.html') {
+    return { route: 'home' };
+  }
+  const prodMatch = /^\/product\/(\d+)$/.exec(clean);
+  if (prodMatch) {
+    return { route: 'product', productId: Number(prodMatch[1]) };
+  }
+  for (const [key, slug] of Object.entries(STATIC_ROUTE_SLUGS)) {
+    if (slug === clean) {
+      return { route: key as PageRoute };
+    }
+  }
+  return { route: null };
+}
+

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { Language, PageRoute, Product, UserSession } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
-import { formatPKR, getEffectivePrice } from '../utils/commerce';
+import { formatPKR, getEffectivePrice, routeToPath } from '../utils/commerce';
 
 interface NavbarProps {
   lang: Language;
@@ -117,10 +117,13 @@ export function Navbar({
             {navLinks.map((item) => {
               const active = currentRoute === item.route;
               return (
-                <button
+                <a
                   key={item.route}
-                  type="button"
-                  onClick={() => onNavigate(item.route)}
+                  href={routeToPath(item.route)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(item.route);
+                  }}
                   className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm font-medium transition-colors ${
                     active
                       ? 'border-[#4A0E17] text-[#4A0E17]'
@@ -128,7 +131,7 @@ export function Navbar({
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -167,7 +170,14 @@ export function Navbar({
         {/* Live Search Bar Dropdown */}
         {searchOpen && (
           <div className="border-t border-[#C8A24E]/25 bg-white px-4 py-4 shadow-lg sm:px-6">
-            <form onSubmit={handleSearchSubmit} className="mx-auto flex max-w-4xl gap-2">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="mx-auto flex max-w-4xl gap-2"
+              {...({
+                toolname: 'search_mall_catalog',
+                tooldescription: 'Search Mall of Qadirabad products by name, SKU, brand, color, or category.',
+              } as Record<string, string>)}
+            >
               <div className="relative flex-1">
                 <label htmlFor="global-live-search" className="sr-only">
                   {t.searchPlaceholder}

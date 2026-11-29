@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, setAuthToken } from './api/client';
 import type {
   CartItem,
@@ -10,7 +10,8 @@ import type {
   Product,
   UserSession,
 } from './types';
-import { getEffectivePrice } from './utils/commerce';
+import { getEffectivePrice, pathToRoute, routeToPath } from './utils/commerce';
+import { registerWebMcpTools } from './utils/webmcp';
 import { Navbar } from './components/Navbar';
 import { HomeView } from './components/HomeView';
 import { CatalogView } from './components/CatalogView';
@@ -54,8 +55,10 @@ const INITIAL_CMS: CmsContent = {
 };
 
 export default function App() {
+  const initialLocation = typeof window !== 'undefined' ? pathToRoute(window.location.pathname) : { route: 'home' as PageRoute };
   const [lang, setLang] = useState<Language>('en');
-  const [route, setRoute] = useState<PageRoute>('home');
+  const [route, setRoute] = useState<PageRoute>(initialLocation.route ?? 'home');
+  const [pendingProductId, setPendingProductId] = useState<number | undefined>(initialLocation.productId);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -71,6 +74,13 @@ export default function App() {
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+
+  const productsRef = useRef<Product[]>(products);
+  const shopsRef = useRef<MallShop[]>(shops);
+  const joylandRef = useRef(joyland);
+  productsRef.current = products;
+  shopsRef.current = shops;
+  joylandRef.current = joyland;
 
   const loadStorefrontData = async () => {
     try {
@@ -94,17 +104,66 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (pendingProductId && products.length > 0 && !selectedProduct) {
+      const found = products.find((p) => p.id === pendingProductId);
+      if (found) {
+        setSelectedProduct(found);
+        setPendingProductId(undefined);
+      }
+    }
+  }, [pendingProductId, products, selectedProduct]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = pathToRoute(window.location.pathname);
+      if (parsed.route) {
+        setRoute(parsed.route);
+        if (parsed.productId) {
+          const found = productsRef.current.find((p) => p.id === parsed.productId) ?? null;
+          setSelectedProduct(found);
+          setPendingProductId(found ? undefined : parsed.productId);
+        }
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
   }, [lang]);
 
+  useEffect(() => {
+    const path = routeToPath(route, selectedProduct?.id);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) {
+      canonical.href = `${window.location.origin}${path}`;
+    }
+  }, [route, selectedProduct]);
+
   const navigate = (nextRoute: PageRoute, product?: Product) => {
     if (product) {
       setSelectedProduct(product);
+      setPendingProductId(undefined);
     }
     setRoute(nextRoute);
+    const nextPath = routeToPath(nextRoute, product?.id);
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      window.history.pushState({ route: nextRoute }, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    registerWebMcpTools({
+      getProducts: () => productsRef.current,
+      getShops: () => shopsRef.current,
+      getJoyland: () => joylandRef.current,
+      onNavigate: navigate,
+      onGlobalSearch: setSearchQuery,
+    });
+  }, []);
 
   const handleAuthenticated = async (token: string, nextUser: UserSession) => {
     setAuthToken(token);
