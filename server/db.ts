@@ -37,6 +37,8 @@ function resolveDatabasePath(): string {
 }
 
 export const DB_PATH = resolveDatabasePath();
+export const UPLOAD_DIR = path.join(path.dirname(DB_PATH), 'uploads');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 export const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA journal_mode = WAL;');

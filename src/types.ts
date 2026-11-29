@@ -261,6 +261,7 @@ export interface CmsContent {
   heroSubtitle: string;
   heroSubtitleUr: string;
   heroBannerImage: string;
+  joylandBannerImage?: string;
   promoStripText: string;
   promoStripEnabled: boolean;
   joylandTicketPrice: number;

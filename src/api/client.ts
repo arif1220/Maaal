@@ -218,6 +218,22 @@ export const api = {
     }),
   deleteProduct: (id: number) =>
     request<{ ok: boolean }>(`/api/admin/products/${id}`, { method: 'DELETE' }),
+  uploadAdminImage: async (file: File): Promise<{ url: string; filename: string }> => {
+    const dataBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(new Error('Unable to read image file.'));
+      reader.readAsDataURL(file);
+    });
+    return request<{ url: string; filename: string }>('/api/admin/upload-image', {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: file.name,
+        contentType: file.type,
+        dataBase64,
+      }),
+    });
+  },
   adjustInventory: (payload: { productId: number; changeType: 'in' | 'out'; quantity: number; note: string }) =>
     request<{ stockQty: number }>('/api/admin/inventory/adjust', {
       method: 'POST',

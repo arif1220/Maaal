@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import express, { type Request, type Response, type NextFunction } from 'express';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DB_PATH, db, createNotification, getSetting, logActivity, setSetting } from './server/db';
+import { DB_PATH, UPLOAD_DIR, db, createNotification, getSetting, logActivity, setSetting } from './server/db';
 import { DEFAULT_CMS, seedDatabase } from './server/seed';
 import {
   generateBookingRef,
@@ -41,7 +42,24 @@ seedDatabase();
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '2mb' }));
+const jsonParserDefault = express.json({ limit: '2mb' });
+const jsonParserUpload = express.json({ limit: '12mb' });
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.path === '/api/admin/upload-image') {
+    next();
+    return;
+  }
+  jsonParserDefault(req, res, next);
+});
+
+app.use(
+  '/uploads',
+  (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  },
+  express.static(UPLOAD_DIR, { maxAge: '7d', index: false }),
+);
 
 // Secure CORS: allow same-origin / configured APP_URL without wildcard on credentials
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -1605,6 +1623,92 @@ app.put('/api/admin/cms', requireStaffPermission('cms'), (req: AuthedRequest, re
   logActivity(req.user!.name, req.user!.role ?? 'staff', 'Website CMS Updated', 'Updated banners/content/settings');
   res.json({ cms: nextCms });
 });
+
+function detectImageExtensionFromMagicBytes(buf: Buffer): 'png' | 'jpg' | 'webp' | 'gif' | null {
+  if (buf.length < 12) return null;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return 'png';
+  }
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return 'jpg';
+  }
+  // WEBP: "RIFF" .... "WEBP"
+  if (
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'webp';
+  }
+  // GIF: "GIF87a" or "GIF89a"
+  const gifSig = buf.subarray(0, 6).toString('ascii');
+  if (gifSig === 'GIF87a' || gifSig === 'GIF89a') {
+    return 'gif';
+  }
+  return null;
+}
+
+const UPLOAD_ALLOWED_PERMS: PermissionKey[] = ['products', 'primemart', 'cms', 'directory', 'joyland'];
+
+app.post(
+  '/api/admin/upload-image',
+  jsonParserUpload,
+  requireAuth,
+  (req: AuthedRequest, res: Response) => {
+    const user = req.user!;
+    const canUpload =
+      user.accountType === 'staff' &&
+      (user.role === 'admin' || UPLOAD_ALLOWED_PERMS.some((p) => hasPermission(user.role, user.permissions, p)));
+    if (!canUpload) {
+      res.status(403).json({ error: 'Staff image upload permission required.' });
+      return;
+    }
+
+    const rawData = String(req.body?.dataBase64 ?? '').trim();
+    if (!rawData) {
+      res.status(400).json({ error: 'Image file data is required.' });
+      return;
+    }
+
+    const commaIdx = rawData.indexOf(',');
+    const base64Payload = rawData.startsWith('data:') && commaIdx !== -1 ? rawData.slice(commaIdx + 1) : rawData;
+    const buffer = Buffer.from(base64Payload, 'base64');
+
+    const MAX_BYTES = 6 * 1024 * 1024;
+    if (buffer.length === 0 || buffer.length > MAX_BYTES) {
+      res.status(400).json({ error: 'Image must be between 1 byte and 6 MB.' });
+      return;
+    }
+
+    const ext = detectImageExtensionFromMagicBytes(buffer);
+    if (!ext) {
+      res.status(400).json({ error: 'Unsupported image format. Please upload a PNG, JPG, WebP, or GIF image.' });
+      return;
+    }
+
+    const safeFileName = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+    const resolvedUploadRoot = path.resolve(UPLOAD_DIR);
+    const targetPath = path.resolve(resolvedUploadRoot, safeFileName);
+    if (!targetPath.startsWith(resolvedUploadRoot + path.sep)) {
+      res.status(400).json({ error: 'Invalid upload destination.' });
+      return;
+    }
+
+    fs.writeFileSync(targetPath, buffer);
+    logActivity(user.name, user.role ?? 'staff', 'Image Uploaded', safeFileName);
+    res.status(201).json({ url: `/uploads/${safeFileName}`, filename: safeFileName });
+  },
+);
 
 // Joyland Admin Management
 app.get('/api/admin/joyland', requireStaffPermission('joyland'), (_req: Request, res: Response) => {
