@@ -64,33 +64,38 @@ export function CatalogView({
       case 'accessories':
         return { title: t.accessories, fixedCategory: 'Accessories', storeType: 'fashion' as const };
       case 'new-arrivals':
-        return { title: t.newArrivals, onlyNew: true, storeType: 'all' as const };
+        return { title: t.newArrivals, onlyNew: true, storeType: 'fashion' as const };
       case 'best-sellers':
-        return { title: t.bestSellers, onlyBestseller: true, storeType: 'all' as const };
+        return { title: t.bestSellers, onlyBestseller: true, storeType: 'fashion' as const };
       case 'sale':
-        return { title: t.saleDiscounts, onlySale: true, storeType: 'all' as const };
+        return { title: t.saleDiscounts, onlySale: true, storeType: 'fashion' as const };
       default:
-        return { title: t.shopAll, storeType: 'all' as const };
+        return { title: t.shopAll, storeType: 'fashion' as const };
     }
   }, [route, t]);
 
   const effectiveCategory = routeDefaults.fixedCategory ?? category;
 
-  const allBrands = useMemo(
-    () => ['All', ...Array.from(new Set(products.map((p) => p.brand)))],
+  const fashionScope = useMemo(
+    () => products.filter((p) => p.storeType === 'fashion'),
     [products],
+  );
+
+  const allBrands = useMemo(
+    () => ['All', ...Array.from(new Set(fashionScope.map((p) => p.brand)))],
+    [fashionScope],
   );
   const allCategories = useMemo(
-    () => ['All', ...Array.from(new Set(products.map((p) => p.category)))],
-    [products],
+    () => ['All', ...Array.from(new Set(fashionScope.map((p) => p.category)))],
+    [fashionScope],
   );
   const allColors = useMemo(
-    () => ['All', ...Array.from(new Set(products.flatMap((p) => p.colors)))],
-    [products],
+    () => ['All', ...Array.from(new Set(fashionScope.flatMap((p) => p.colors)))],
+    [fashionScope],
   );
   const allSizes = useMemo(
-    () => ['All', ...Array.from(new Set(products.flatMap((p) => p.sizes)))],
-    [products],
+    () => ['All', ...Array.from(new Set(fashionScope.flatMap((p) => p.sizes)))],
+    [fashionScope],
   );
 
   const results = useMemo(
@@ -129,14 +134,14 @@ export function CatalogView({
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header & Quick Category Tabs */}
-      <div className="border-b border-stone-200 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A0E17]">
+      <div className="border-b border-[#E4E2DC] pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
           Mall of Qadirabad Curated Catalogue
         </p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-4xl font-bold text-[#111114]">{routeDefaults.title}</h1>
+          <h1 className="font-display text-4xl font-bold text-[#1F1A17]">{routeDefaults.title}</h1>
           <p className="font-mono-tabular text-xs text-stone-500">
-            Showing {results.length} of {products.length} items
+            Showing {results.length} of {fashionScope.length} items
           </p>
         </div>
 
@@ -160,8 +165,8 @@ export function CatalogView({
               onClick={() => onNavigate(tab.r)}
               className={`whitespace-nowrap px-3.5 py-2 text-xs font-semibold transition ${
                 route === tab.r
-                  ? 'bg-[#4A0E17] text-[#FAF8F5]'
-                  : 'border border-stone-300 bg-white text-[#111114] hover:border-[#4A0E17]'
+                  ? 'bg-[#7A1C33] text-[#FAF8F4]'
+                  : 'border border-[#D5D1C8] bg-white text-[#1F1A17] hover:border-[#7A1C33]'
               }`}
             >
               {tab.label}
@@ -183,14 +188,14 @@ export function CatalogView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.searchPlaceholder}
-            className="h-11 w-full border border-stone-300 bg-white pr-9 pl-10 text-sm outline-none focus:border-[#4A0E17]"
+            className="h-11 w-full border border-stone-300 bg-white pr-9 pl-10 text-sm outline-none focus:border-[#7A1C33]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search text"
-              className="absolute top-3 right-3 text-stone-400 hover:text-[#111114]"
+              className="absolute top-3 right-3 text-stone-400 hover:text-[#1F1A17]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -200,9 +205,9 @@ export function CatalogView({
         <button
           type="button"
           onClick={() => setShowFilters((v) => !v)}
-          className="inline-flex h-11 items-center gap-2 border border-stone-300 bg-white px-4 text-xs font-semibold text-[#111114] hover:border-[#4A0E17]"
+          className="inline-flex h-11 items-center gap-2 border border-stone-300 bg-white px-4 text-xs font-semibold text-[#1F1A17] hover:border-[#7A1C33]"
         >
-          <SlidersHorizontal className="h-4 w-4 text-[#4A0E17]" />
+          <SlidersHorizontal className="h-4 w-4 text-[#7A1C33]" />
           Filters
         </button>
 
@@ -213,7 +218,7 @@ export function CatalogView({
           id="catalog-sort"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-          className="h-11 border border-stone-300 bg-white px-3 text-xs font-semibold text-[#111114] outline-none focus:border-[#4A0E17]"
+          className="h-11 border border-stone-300 bg-white px-3 text-xs font-semibold text-[#1F1A17] outline-none focus:border-[#7A1C33]"
         >
           <option value="featured">Sort: Featured</option>
           <option value="newest">Sort: Newest</option>
@@ -225,13 +230,13 @@ export function CatalogView({
       {/* Live Search Suggestions */}
       {liveSuggestions.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-stone-600">
-          <span className="font-semibold text-[#4A0E17]">Instant matches:</span>
+          <span className="font-semibold text-[#7A1C33]">Instant matches:</span>
           {liveSuggestions.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => onSelectProduct(s)}
-              className="border border-stone-300 bg-white px-2.5 py-1 hover:border-[#4A0E17]"
+              className="border border-stone-300 bg-white px-2.5 py-1 hover:border-[#7A1C33]"
             >
               {s.name} ({formatPKR(getEffectivePrice(s))})
             </button>
@@ -251,7 +256,7 @@ export function CatalogView({
                 id="filter-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F5] px-2 text-xs"
+                className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F4] px-2 text-xs"
               >
                 {allCategories.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -268,7 +273,7 @@ export function CatalogView({
               id="filter-brand"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F5] px-2 text-xs"
+              className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F4] px-2 text-xs"
             >
               {allBrands.map((b) => (
                 <option key={b} value={b}>{b}</option>
@@ -284,7 +289,7 @@ export function CatalogView({
               id="filter-color"
               value={color}
               onChange={(e) => setColor(e.target.value)}
-              className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F5] px-2 text-xs"
+              className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F4] px-2 text-xs"
             >
               {allColors.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -300,7 +305,7 @@ export function CatalogView({
               id="filter-size"
               value={size}
               onChange={(e) => setSize(e.target.value)}
-              className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F5] px-2 text-xs"
+              className="mt-1 h-9 w-full border border-stone-300 bg-[#FAF8F4] px-2 text-xs"
             >
               {allSizes.map((s) => (
                 <option key={s} value={s}>{s}</option>
@@ -310,7 +315,7 @@ export function CatalogView({
 
           <div>
             <label htmlFor="filter-price" className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-              Max Price: <span className="font-mono-tabular text-[#4A0E17]">{formatPKR(maxPrice)}</span>
+              Max Price: <span className="font-mono-tabular text-[#7A1C33]">{formatPKR(maxPrice)}</span>
             </label>
             <input
               id="filter-price"
@@ -320,7 +325,7 @@ export function CatalogView({
               step={500}
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="mt-3 w-full accent-[#4A0E17]"
+              className="mt-3 w-full accent-[#7A1C33]"
             />
           </div>
 
@@ -339,11 +344,11 @@ export function CatalogView({
       {/* Results Grid */}
       {results.length === 0 ? (
         <div className="mt-10 border border-stone-200 bg-white p-12 text-center">
-          <p className="font-display text-2xl font-semibold text-[#111114]">{t.noResults}</p>
+          <p className="font-display text-2xl font-semibold text-[#1F1A17]">{t.noResults}</p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 bg-[#4A0E17] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#631420]"
+            className="mt-4 bg-[#7A1C33] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#92243F]"
           >
             {t.clearFilters}
           </button>

@@ -58,19 +58,19 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
       <div className="luxury-3d-shadow border border-stone-200 bg-white p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A0E17]">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
           {t.brandName} · Member Access
         </p>
-        <h1 className="font-display mt-2 text-3xl font-bold text-[#111114]">
+        <h1 className="font-display mt-2 text-3xl font-bold text-[#1F1A17]">
           {mode === 'login' ? t.loginTitle : t.registerTitle}
         </h1>
 
-        <div className="mt-5 grid grid-cols-2 border border-stone-300 bg-[#FAF8F5] p-1">
+        <div className="mt-5 grid grid-cols-2 border border-stone-300 bg-[#FAF8F4] p-1">
           <button
             type="button"
             onClick={() => { setMode('login'); setError(null); }}
             className={`py-2 text-xs font-semibold transition ${
-              mode === 'login' ? 'bg-[#4A0E17] text-white' : 'text-stone-600'
+              mode === 'login' ? 'bg-[#7A1C33] text-white' : 'text-stone-600'
             }`}
           >
             Sign In
@@ -79,7 +79,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
             type="button"
             onClick={() => { setMode('register'); setError(null); }}
             className={`py-2 text-xs font-semibold transition ${
-              mode === 'register' ? 'bg-[#4A0E17] text-white' : 'text-stone-600'
+              mode === 'register' ? 'bg-[#7A1C33] text-white' : 'text-stone-600'
             }`}
           >
             Register
@@ -96,7 +96,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                  className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -108,7 +108,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
                     placeholder="03XX-XXXXXXX"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div>
@@ -117,7 +117,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
                     id="auth-city"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
                   id="auth-address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                  className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                 />
               </div>
             </>
@@ -141,7 +141,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
             />
           </div>
 
@@ -154,7 +154,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
             />
           </div>
 
@@ -167,7 +167,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
           <button
             type="submit"
             disabled={loading}
-            className="h-12 w-full bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#631420] disabled:opacity-50"
+            className="h-12 w-full bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F] disabled:opacity-50"
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
@@ -177,7 +177,7 @@ export function AuthView({ lang, onAuthenticated, onNavigate }: AuthViewProps) {
           <button
             type="button"
             onClick={() => onNavigate('admin')}
-            className="text-xs font-semibold text-[#4A0E17] hover:underline"
+            className="text-xs font-semibold text-[#7A1C33] hover:underline"
           >
             Staff or Management? Open Admin Portal
           </button>
@@ -285,14 +285,14 @@ export function AccountView({
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A0E17]">Customer Account</p>
-          <h1 className="font-display mt-1 text-4xl font-bold text-[#111114]">{user.name}</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">Customer Account</p>
+          <h1 className="font-display mt-1 text-4xl font-bold text-[#1F1A17]">{user.name}</h1>
           <p className="text-xs text-stone-500">{user.email} · {user.phone}</p>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex items-center gap-2 border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:border-[#4A0E17] hover:text-[#4A0E17]"
+          className="inline-flex items-center gap-2 border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:border-[#7A1C33] hover:text-[#7A1C33]"
         >
           <LogOut className="h-4 w-4" />
           Sign Out
@@ -318,8 +318,8 @@ export function AccountView({
               onClick={() => setTab(item.id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold transition ${
                 tab === item.id
-                  ? 'bg-[#4A0E17] text-white'
-                  : 'border border-stone-300 bg-white text-[#111114] hover:border-[#4A0E17]'
+                  ? 'bg-[#7A1C33] text-white'
+                  : 'border border-stone-300 bg-white text-[#1F1A17] hover:border-[#7A1C33]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -341,7 +341,7 @@ export function AccountView({
                 <div key={o.id} className="border border-stone-200 bg-white p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
                     <div>
-                      <p className="font-mono-tabular text-sm font-bold text-[#4A0E17]">{o.orderNumber}</p>
+                      <p className="font-mono-tabular text-sm font-bold text-[#7A1C33]">{o.orderNumber}</p>
                       <p className="text-xs text-stone-500">{new Date(o.createdAt).toLocaleString()}</p>
                     </div>
                     <div className="flex items-center gap-4">
@@ -350,7 +350,7 @@ export function AccountView({
                       <button
                         type="button"
                         onClick={() => setInvoiceOrder(o)}
-                        className="border border-[#4A0E17] px-3 py-1.5 text-xs font-semibold text-[#4A0E17] hover:bg-[#4A0E17] hover:text-white"
+                        className="border border-[#7A1C33] px-3 py-1.5 text-xs font-semibold text-[#7A1C33] hover:bg-[#7A1C33] hover:text-white"
                       >
                         Invoice
                       </button>
@@ -395,7 +395,7 @@ export function AccountView({
               {addresses.map((a) => (
                 <div key={a.id} className="flex items-start justify-between border border-stone-200 bg-white p-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#4A0E17]">{a.label}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#7A1C33]">{a.label}</p>
                     <p className="mt-1 text-sm font-semibold">{a.recipientName} · {a.phone}</p>
                     <p className="text-xs text-stone-600">{a.addressLine}, {a.city} {a.postalCode}</p>
                   </div>
@@ -442,7 +442,7 @@ export function AccountView({
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 bg-[#4A0E17] text-xs font-bold uppercase text-white"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 bg-[#7A1C33] text-xs font-bold uppercase text-white"
                 >
                   <Plus className="h-4 w-4" /> Save Address
                 </button>
@@ -459,7 +459,7 @@ export function AccountView({
               bookings.map((b) => (
                 <div key={b.id} className="flex flex-wrap items-center justify-between border border-stone-200 bg-white p-4">
                   <div>
-                    <p className="font-mono-tabular text-sm font-bold text-[#4A0E17]">{b.bookingRef}</p>
+                    <p className="font-mono-tabular text-sm font-bold text-[#7A1C33]">{b.bookingRef}</p>
                     <p className="text-xs text-stone-600">Visit Date: {b.visitDate} · {b.ticketCount} Tickets</p>
                   </div>
                   <div className="text-right">
@@ -481,16 +481,16 @@ export function AccountView({
                   await api.markAllNotificationsRead();
                   loadAccountData();
                 }}
-                className="text-xs font-semibold text-[#4A0E17] hover:underline"
+                className="text-xs font-semibold text-[#7A1C33] hover:underline"
               >
                 Mark all as read
               </button>
             </div>
             {notifications.map((n) => (
-              <div key={n.id} className={`border p-4 ${n.isRead ? 'border-stone-200 bg-white' : 'border-[#C8A24E] bg-[#FAF8F5]'}`}>
+              <div key={n.id} className={`border p-4 ${n.isRead ? 'border-stone-200 bg-white' : 'border-[#B88B38] bg-[#FAF8F4]'}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-bold text-[#111114]">{n.title}</p>
+                    <p className="text-sm font-bold text-[#1F1A17]">{n.title}</p>
                     <p className="mt-0.5 text-xs text-stone-600">{n.message}</p>
                   </div>
                   {!n.isRead && (
@@ -500,7 +500,7 @@ export function AccountView({
                         await api.markNotificationRead(n.id);
                         loadAccountData();
                       }}
-                      className="text-xs font-semibold text-[#4A0E17] hover:underline"
+                      className="text-xs font-semibold text-[#7A1C33] hover:underline"
                     >
                       Mark read
                     </button>
@@ -531,7 +531,7 @@ export function AccountView({
               <input id="prof-addr" value={address} onChange={(e) => setAddress(e.target.value)} className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm" />
             </div>
             {profileMsg && <p className="text-xs font-semibold text-emerald-700">{profileMsg}</p>}
-            <button type="submit" className="h-11 bg-[#4A0E17] px-6 text-xs font-bold uppercase tracking-wider text-white">
+            <button type="submit" className="h-11 bg-[#7A1C33] px-6 text-xs font-bold uppercase tracking-wider text-white">
               Save Changes
             </button>
           </form>

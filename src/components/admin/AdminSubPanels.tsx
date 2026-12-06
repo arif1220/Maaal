@@ -18,6 +18,7 @@ import type {
   StockLog,
 } from '../../types';
 import { DEFAULT_ROLE_PERMISSIONS, formatPKR } from '../../utils/commerce';
+import { AdminImageUploader } from './AdminImageUploader';
 
 // ---------------- INVENTORY PANEL ----------------
 export function AdminInventoryPanel({
@@ -112,14 +113,14 @@ export function AdminInventoryPanel({
             />
             {msg && <p className="text-xs font-semibold text-emerald-700">{msg}</p>}
             {err && <p role="alert" className="text-xs font-semibold text-red-700">{err}</p>}
-            <button type="submit" className="h-10 w-full bg-[#4A0E17] text-xs font-bold uppercase text-white">
+            <button type="submit" className="h-10 w-full bg-[#7A1C33] text-xs font-bold uppercase text-white">
               Apply Stock Movement
             </button>
           </div>
         </form>
 
         <div className="border border-stone-200 bg-white p-5 lg:col-span-7">
-          <h3 className="font-display text-xl font-bold text-[#4A0E17]">
+          <h3 className="font-display text-xl font-bold text-[#7A1C33]">
             Low Stock Alerts ({lowStock.length})
           </h3>
           <div className="mt-3 divide-y divide-stone-100 text-xs">
@@ -129,7 +130,7 @@ export function AdminInventoryPanel({
               lowStock.map((p) => (
                 <div key={p.id} className="flex items-center justify-between py-2.5">
                   <div>
-                    <p className="font-semibold text-[#111114]">{p.name}</p>
+                    <p className="font-semibold text-[#1F1A17]">{p.name}</p>
                     <p className="font-mono-tabular text-stone-500">{p.sku} · Threshold: {p.lowStockThreshold}</p>
                   </div>
                   <span className="font-mono-tabular font-bold text-red-700">{p.stockQty} left</span>
@@ -256,12 +257,12 @@ export function AdminCustomersPanel({
                         disabled={busyId === c.id}
                         onClick={() => handleGrantAdmin(c)}
                         aria-label={`Make ${c.name} Admin`}
-                        className="bg-[#4A0E17] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#631420] disabled:opacity-50"
+                        className="bg-[#7A1C33] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#92243F] disabled:opacity-50"
                       >
                         {busyId === c.id ? 'Granting...' : 'Admin'}
                       </button>
                     )}
-                    <button type="button" onClick={() => viewHistory(c)} className="text-[#4A0E17] font-semibold hover:underline">
+                    <button type="button" onClick={() => viewHistory(c)} className="text-[#7A1C33] font-semibold hover:underline">
                       History
                     </button>
                     <button
@@ -288,7 +289,7 @@ export function AdminCustomersPanel({
       </div>
 
       {selectedOrders && (
-        <div className="border border-[#C8A24E] bg-white p-5">
+        <div className="border border-[#B88B38] bg-white p-5">
           <div className="flex items-center justify-between">
             <h4 className="font-display text-lg font-bold">Order History: {selectedName}</h4>
             <button type="button" onClick={() => setSelectedOrders(null)} className="text-xs font-semibold text-stone-500">Close</button>
@@ -318,7 +319,7 @@ export function AdminCustomersPanel({
             inquiries.map((inq) => (
               <div key={inq.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-semibold text-[#111114]">{inq.subject} — {inq.name} ({inq.phone})</p>
+                  <p className="font-semibold text-[#1F1A17]">{inq.subject} — {inq.name} ({inq.phone})</p>
                   <p className="mt-0.5 text-stone-600">{inq.message}</p>
                 </div>
                 <select
@@ -380,7 +381,7 @@ export function AdminCouponsPanel({ coupons, onRefresh }: { coupons: Coupon[]; o
           <input type="number" min={1} placeholder="Max Uses" value={maxUses} onChange={(e) => setMaxUses(Number(e.target.value))} className="font-mono-tabular h-10 border border-stone-300 px-3 text-xs" />
         </div>
         <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
-        <button type="submit" className="h-10 w-full bg-[#4A0E17] text-xs font-bold uppercase text-white">Create Coupon</button>
+        <button type="submit" className="h-10 w-full bg-[#7A1C33] text-xs font-bold uppercase text-white">Create Coupon</button>
       </form>
 
       <div className="border border-stone-200 bg-white p-5 lg:col-span-8">
@@ -389,7 +390,7 @@ export function AdminCouponsPanel({ coupons, onRefresh }: { coupons: Coupon[]; o
           {coupons.map((c) => (
             <div key={c.id} className="flex items-center justify-between py-3">
               <div>
-                <p className="font-mono-tabular text-sm font-bold text-[#4A0E17]">{c.code}</p>
+                <p className="font-mono-tabular text-sm font-bold text-[#7A1C33]">{c.code}</p>
                 <p className="text-stone-600">
                   {c.discountType === 'percentage' ? `${c.discountValue}% off` : `${formatPKR(c.discountValue)} off`} · Min {formatPKR(c.minOrderAmount)} · Used {c.usedCount}/{c.maxUses}
                 </p>
@@ -440,7 +441,7 @@ export function AdminCmsPanel({ cms, onSaved }: { cms: CmsContent; onSaved: (c: 
     <form onSubmit={handleSave} className="space-y-5 border border-stone-200 bg-white p-6">
       <div className="flex items-center justify-between">
         <h3 className="font-display text-2xl font-bold">Website Content & Storefront CMS</h3>
-        <button type="submit" className="bg-[#4A0E17] px-5 py-2.5 text-xs font-bold uppercase text-white">
+        <button type="submit" className="bg-[#7A1C33] px-5 py-2.5 text-xs font-bold uppercase text-white">
           Publish CMS Changes
         </button>
       </div>
@@ -460,6 +461,72 @@ export function AdminCmsPanel({ cms, onSaved }: { cms: CmsContent; onSaved: (c: 
           <label className="block text-xs font-semibold text-stone-600">Hero Subtitle</label>
           <input value={draft.heroSubtitle} onChange={(e) => setDraft({ ...draft, heroSubtitle: e.target.value })} className="mt-1 h-10 w-full border border-stone-300 px-3 text-sm" />
         </div>
+        <div className="sm:col-span-2">
+          <AdminImageUploader
+            label="Hero / Atrium Banner Image"
+            values={draft.heroBannerImage ? [draft.heroBannerImage] : []}
+            onChange={(urls) => setDraft({ ...draft, heroBannerImage: urls[0] ?? '' })}
+          />
+          <input
+            placeholder="Hero Banner Image URL"
+            value={draft.heroBannerImage}
+            onChange={(e) => setDraft({ ...draft, heroBannerImage: e.target.value })}
+            className="mt-2 h-9 w-full border border-stone-300 px-3 text-xs"
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <AdminImageUploader
+            label="Joyland Park Banner Image"
+            values={draft.joylandBannerImage ? [draft.joylandBannerImage] : []}
+            onChange={(urls) => setDraft({ ...draft, joylandBannerImage: urls[0] ?? '' })}
+          />
+          <input
+            placeholder="Joyland Banner Image URL"
+            value={draft.joylandBannerImage ?? ''}
+            onChange={(e) => setDraft({ ...draft, joylandBannerImage: e.target.value })}
+            className="mt-2 h-9 w-full border border-stone-300 px-3 text-xs"
+          />
+        </div>
+        {draft.sliders.length > 0 && (
+          <div className="sm:col-span-2 space-y-3 border-t border-stone-200 pt-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#7A1C33]">Homepage Wing Sliders</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {draft.sliders.map((slider, idx) => (
+                <div key={slider.id} className="space-y-2 border border-stone-200 bg-[#FAF8F4] p-3">
+                  <input
+                    value={slider.title}
+                    placeholder="Slider Title"
+                    onChange={(e) => {
+                      const next = [...draft.sliders];
+                      next[idx] = { ...slider, title: e.target.value };
+                      setDraft({ ...draft, sliders: next });
+                    }}
+                    className="h-9 w-full border border-stone-300 bg-white px-2.5 text-xs font-semibold"
+                  />
+                  <input
+                    value={slider.subtitle}
+                    placeholder="Slider Subtitle"
+                    onChange={(e) => {
+                      const next = [...draft.sliders];
+                      next[idx] = { ...slider, subtitle: e.target.value };
+                      setDraft({ ...draft, sliders: next });
+                    }}
+                    className="h-9 w-full border border-stone-300 bg-white px-2.5 text-xs"
+                  />
+                  <AdminImageUploader
+                    label={`Slide ${idx + 1} Image`}
+                    values={slider.image ? [slider.image] : []}
+                    onChange={(urls) => {
+                      const next = [...draft.sliders];
+                      next[idx] = { ...slider, image: urls[0] ?? '' };
+                      setDraft({ ...draft, sliders: next });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-stone-600">Top Announcement Banner Text</label>
           <input value={draft.promoStripText} onChange={(e) => setDraft({ ...draft, promoStripText: e.target.value })} className="mt-1 h-10 w-full border border-stone-300 px-3 text-sm" />
@@ -543,7 +610,7 @@ export function AdminReportsPanel() {
               type="button"
               onClick={() => load(r)}
               className={`px-4 py-2 text-xs font-semibold uppercase ${
-                range === r ? 'bg-[#4A0E17] text-white' : 'border border-stone-300 text-stone-700'
+                range === r ? 'bg-[#7A1C33] text-white' : 'border border-stone-300 text-stone-700'
               }`}
             >
               {r} Report
@@ -552,7 +619,7 @@ export function AdminReportsPanel() {
         </div>
         <div className="flex gap-2">
           {!report && (
-            <button type="button" onClick={() => load(range)} className="bg-[#0B0B0E] px-4 py-2 text-xs font-semibold text-[#DFC070]">
+            <button type="button" onClick={() => load(range)} className="bg-[#7A1C33] px-4 py-2 text-xs font-semibold text-white hover:bg-[#92243F]">
               Generate Report
             </button>
           )}
@@ -561,7 +628,7 @@ export function AdminReportsPanel() {
               <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 border border-stone-300 px-4 py-2 text-xs font-semibold">
                 <Download className="h-3.5 w-3.5" /> Export CSV
               </button>
-              <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 bg-[#4A0E17] px-4 py-2 text-xs font-semibold text-white">
+              <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 bg-[#7A1C33] px-4 py-2 text-xs font-semibold text-white">
                 <Printer className="h-3.5 w-3.5" /> Print PDF
               </button>
             </>
@@ -576,7 +643,7 @@ export function AdminReportsPanel() {
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="border border-stone-200 bg-white p-5">
               <p className="text-xs uppercase text-stone-500">Gross Revenue</p>
-              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#111114]">{formatPKR(report.grossSales)}</p>
+              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#1F1A17]">{formatPKR(report.grossSales)}</p>
             </div>
             <div className="border border-stone-200 bg-white p-5">
               <p className="text-xs uppercase text-stone-500">Cost of Goods</p>
@@ -594,7 +661,7 @@ export function AdminReportsPanel() {
               {report.paymentSummary.map((pm) => (
                 <div key={pm.method} className="border border-stone-200 p-3 text-xs">
                   <p className="font-semibold">{pm.method}</p>
-                  <p className="font-mono-tabular mt-1 text-base font-bold text-[#4A0E17]">{formatPKR(pm.amount)}</p>
+                  <p className="font-mono-tabular mt-1 text-base font-bold text-[#7A1C33]">{formatPKR(pm.amount)}</p>
                   <p className="text-stone-500">{pm.count} orders</p>
                 </div>
               ))}
@@ -699,7 +766,7 @@ export function AdminStaffPanel({
             </div>
           </div>
           {err && <p className="text-xs text-red-700">{err}</p>}
-          <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-1.5 bg-[#4A0E17] text-xs font-bold uppercase text-white">
+          <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-1.5 bg-[#7A1C33] text-xs font-bold uppercase text-white">
             <Plus className="h-4 w-4" /> Create Staff Account
           </button>
         </form>
@@ -712,7 +779,7 @@ export function AdminStaffPanel({
               <div key={s.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-bold text-[#111114]">{s.name} · <span className="uppercase text-[#4A0E17]">{s.role.replace('_', ' ')}</span></p>
+                    <p className="font-bold text-[#1F1A17]">{s.name} · <span className="uppercase text-[#7A1C33]">{s.role.replace('_', ' ')}</span></p>
                     <p className="text-stone-500">{s.email} · {s.status}</p>
                   </div>
                   <div className="flex gap-2">
@@ -739,14 +806,14 @@ export function AdminStaffPanel({
                         setStaffStatusMsg(null);
                         setErr(null);
                       }}
-                      className="border border-[#4A0E17] px-2.5 py-1 text-[#4A0E17]"
+                      className="border border-[#7A1C33] px-2.5 py-1 text-[#7A1C33]"
                     >
                       Reset Password
                     </button>
                   </div>
                 </div>
                 {resetTargetId === s.id && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 bg-[#FAF8F5] p-2 border border-stone-200">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 bg-[#FAF8F4] p-2 border border-stone-200">
                     <input
                       type="password"
                       minLength={6}
@@ -771,7 +838,7 @@ export function AdminStaffPanel({
                           setErr(error instanceof Error ? error.message : 'Unable to reset password.');
                         }
                       }}
-                      className="h-8 bg-[#4A0E17] px-3 text-xs font-semibold text-white"
+                      className="h-8 bg-[#7A1C33] px-3 text-xs font-semibold text-white"
                     >
                       Save Password
                     </button>
@@ -816,25 +883,37 @@ export function AdminJoylandPanel({
   ticketPrice,
   rides,
   bookings,
+  cms,
+  onUpdateCms,
   onRefresh,
 }: {
   ticketPrice: number;
   rides: JoylandRide[];
   bookings: JoylandBooking[];
+  cms?: CmsContent;
+  onUpdateCms?: (c: CmsContent) => Promise<void>;
   onRefresh: () => void;
 }) {
   const [priceDraft, setPriceDraft] = useState(ticketPrice);
   const [rideName, setRideName] = useState('');
   const [rideDesc, setRideDesc] = useState('');
+  const [bannerDraft, setBannerDraft] = useState(cms?.joylandBannerImage || '/assets/aistudio/U_1b6032ff.png');
+  const [bannerSaved, setBannerSaved] = useState<string | null>(null);
 
   useEffect(() => {
     setPriceDraft(ticketPrice);
   }, [ticketPrice]);
 
+  useEffect(() => {
+    if (cms?.joylandBannerImage) {
+      setBannerDraft(cms.joylandBannerImage);
+    }
+  }, [cms?.joylandBannerImage]);
+
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="border border-stone-200 bg-white p-5 lg:col-span-5 space-y-4">
+        <div className="space-y-4 border border-stone-200 bg-white p-5 lg:col-span-5">
           <h3 className="font-display text-xl font-bold">Ticket Pricing</h3>
           <div className="flex gap-2">
             <input
@@ -850,15 +929,36 @@ export function AdminJoylandPanel({
                 await api.updateJoylandPrice(priceDraft);
                 onRefresh();
               }}
-              className="h-10 bg-[#4A0E17] px-4 text-xs font-bold uppercase text-white"
+              className="h-10 bg-[#7A1C33] px-4 text-xs font-bold uppercase text-white hover:bg-[#92243F]"
             >
               Save Price
             </button>
           </div>
 
-          <h4 className="font-display pt-4 text-lg font-bold border-t border-stone-200">Add Attraction</h4>
-          <input placeholder="Ride Name" value={rideName} onChange={(e) => setRideName(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
-          <input placeholder="Short Description" value={rideDesc} onChange={(e) => setRideDesc(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
+          {cms && onUpdateCms && (
+            <div className="space-y-2.5 border-t border-[#E6DFD3] pt-4">
+              <h4 className="font-display text-lg font-bold">Joyland Banner Image</h4>
+              <div className="aspect-[4/3] overflow-hidden border border-[#E6DFD3] bg-[#FAF8F4] p-1">
+                <img src={bannerDraft} alt="Joyland Park Banner" className="h-full w-full object-contain" />
+              </div>
+              <AdminImageUploader
+                label="Upload New Joyland Artwork"
+                values={bannerDraft ? [bannerDraft] : []}
+                onChange={async (urls) => {
+                  const nextUrl = urls[0] ?? '/assets/aistudio/U_1b6032ff.png';
+                  setBannerDraft(nextUrl);
+                  setBannerSaved(null);
+                  await onUpdateCms({ ...cms, joylandBannerImage: nextUrl });
+                  setBannerSaved('Joyland banner image updated.');
+                }}
+              />
+              {bannerSaved && <p className="text-xs font-semibold text-emerald-700">{bannerSaved}</p>}
+            </div>
+          )}
+
+          <h4 className="font-display border-t border-[#E6DFD3] pt-4 text-lg font-bold">Add Attraction</h4>
+          <input placeholder="Ride Name" value={rideName} onChange={(e) => setRideName(e.target.value)} className="h-10 w-full border border-[#D8CEBE] px-3 text-xs" />
+          <input placeholder="Short Description" value={rideDesc} onChange={(e) => setRideDesc(e.target.value)} className="h-10 w-full border border-[#D8CEBE] px-3 text-xs" />
           <button
             type="button"
             onClick={async () => {
@@ -868,7 +968,7 @@ export function AdminJoylandPanel({
               setRideDesc('');
               onRefresh();
             }}
-            className="h-10 w-full bg-[#0B0B0E] text-xs font-bold uppercase text-[#DFC070]"
+            className="h-10 w-full bg-[#7A1C33] text-xs font-bold uppercase text-white hover:bg-[#92243F]"
           >
             Add Ride
           </button>
@@ -888,7 +988,7 @@ export function AdminJoylandPanel({
             {bookings.map((b) => (
               <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div>
-                  <p className="font-mono-tabular font-bold text-[#4A0E17]">{b.bookingRef} · {b.visitorName}</p>
+                  <p className="font-mono-tabular font-bold text-[#7A1C33]">{b.bookingRef} · {b.visitorName}</p>
                   <p className="text-stone-500">{b.visitorPhone} · {b.visitDate} · {b.ticketCount} Passes ({formatPKR(b.totalAmount)})</p>
                 </div>
                 <select
@@ -919,6 +1019,7 @@ export function AdminDirectoryPanel({ shops, onRefresh }: { shops: MallShop[]; o
   const [unitNumber, setUnitNumber] = useState('');
   const [phone, setPhone] = useState('0310-6123531');
   const [description, setDescription] = useState('');
+  const [image, setImage] = useState('');
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -929,19 +1030,20 @@ export function AdminDirectoryPanel({ shops, onRefresh }: { shops: MallShop[]; o
       unitNumber,
       phone,
       description,
-      image: '',
+      image,
       isOpen: true,
     });
     setName('');
     setCategory('');
     setUnitNumber('');
     setDescription('');
+    setImage('');
     onRefresh();
   };
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <form onSubmit={handleAdd} className="border border-stone-200 bg-white p-5 lg:col-span-5 space-y-3">
+      <form onSubmit={handleAdd} className="space-y-3 border border-stone-200 bg-white p-5 lg:col-span-5">
         <h3 className="font-display text-xl font-bold">Add Mall Shop</h3>
         <input required placeholder="Shop Name" value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
         <input required placeholder="Category (e.g. Footwear, Watches)" value={category} onChange={(e) => setCategory(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
@@ -955,8 +1057,13 @@ export function AdminDirectoryPanel({ shops, onRefresh }: { shops: MallShop[]; o
           <input required placeholder="Unit (e.g. F-112)" value={unitNumber} onChange={(e) => setUnitNumber(e.target.value)} className="h-10 border border-stone-300 px-3 text-xs" />
         </div>
         <input placeholder="Contact Phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
+        <AdminImageUploader
+          label="Shop Storefront Image"
+          values={image ? [image] : []}
+          onChange={(urls) => setImage(urls[0] ?? '')}
+        />
         <textarea rows={2} placeholder="Shop Description" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border border-stone-300 p-2 text-xs" />
-        <button type="submit" className="h-10 w-full bg-[#4A0E17] text-xs font-bold uppercase text-white">Add Shop to Directory</button>
+        <button type="submit" className="h-10 w-full bg-[#7A1C33] text-xs font-bold uppercase text-white hover:bg-[#92243F]">Add Shop to Directory</button>
       </form>
 
       <div className="border border-stone-200 bg-white p-5 lg:col-span-7">

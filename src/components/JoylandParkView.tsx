@@ -9,11 +9,18 @@ import { Tilt3DCard } from './Tilt3DCard';
 interface JoylandParkViewProps {
   rides: JoylandRide[];
   ticketPrice: number;
+  bannerImage?: string;
   user: UserSession | null;
   lang: Language;
 }
 
-export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkViewProps) {
+export function JoylandParkView({
+  rides,
+  ticketPrice,
+  bannerImage = '/assets/aistudio/U_1b6032ff.png',
+  user,
+  lang,
+}: JoylandParkViewProps) {
   const [visitorName, setVisitorName] = useState(user?.name ?? '');
   const [visitorPhone, setVisitorPhone] = useState(user?.phone ?? '');
   const [visitorEmail, setVisitorEmail] = useState(user?.email ?? '');
@@ -64,36 +71,37 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
 
   return (
     <div>
-      {/* 3D Dark Maroon Park Banner */}
-      <section className="bg-[#0B0B0E] text-[#FAF8F5]">
+      {/* Light Luxury 3D Family Park Banner */}
+      <section className="border-b border-[#E6DFD3] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F3EFE7] text-[#1F1A17]">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFC070]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
               3rd Floor · Mall of Qadirabad Family Wing
             </p>
-            <h1 className="font-display mt-2 text-4xl font-bold sm:text-5xl">
+            <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17] sm:text-5xl">
               {lang === 'ur' ? 'جوائے لینڈ انڈور فیملی پارک' : 'Joyland Indoor Family Park'}
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-stone-300">
+            <p className="mt-4 text-sm leading-relaxed text-[#645A52]">
               Climate-controlled indoor carnival featuring our illuminated golden carousel, VR roller coaster pods, bumper car arena, and supervised toddler soft-play kingdom.
             </p>
-            <div className="mt-6 flex flex-wrap gap-6 border-t border-white/10 pt-5">
+            <div className="mt-6 flex flex-wrap gap-6 border-t border-[#E6DFD3] pt-5">
               <div>
-                <p className="text-xs text-stone-400">All-Access Pass</p>
-                <p className="font-mono-tabular text-2xl font-bold text-[#DFC070]">{formatPKR(ticketPrice)}</p>
+                <p className="text-xs text-[#645A52]">All-Access Pass</p>
+                <p className="font-mono-tabular text-2xl font-bold text-[#7A1C33]">{formatPKR(ticketPrice)}</p>
               </div>
               <div>
-                <p className="text-xs text-stone-400">Daily Hours</p>
-                <p className="text-sm font-semibold">12:00 PM – 11:30 PM</p>
+                <p className="text-xs text-[#645A52]">Daily Hours</p>
+                <p className="text-sm font-semibold text-[#1F1A17]">12:00 PM – 11:30 PM</p>
               </div>
             </div>
           </div>
           <div className="lg:col-span-6">
             <Tilt3DCard maxTilt={5}>
-              <div className="luxury-dark-3d-shadow aspect-[16/9] overflow-hidden border border-[#C8A24E]/40">
+              <div className="luxury-light-3d-shadow aspect-[4/3] overflow-hidden border border-[#D8CEBE] bg-white p-2">
                 <ResilientImage
-                  src="/src/assets/images/joyland_prime_showcase_1795959115460.jpg"
-                  alt="Joyland Park Indoor Carousel at Mall of Qadirabad"
+                  src={bannerImage}
+                  alt="Joyland Park Indoor Carnival at Mall of Qadirabad"
+                  className="h-full w-full object-contain"
                 />
               </div>
             </Tilt3DCard>
@@ -105,42 +113,42 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Rides & Attractions */}
           <div className="lg:col-span-7">
-            <h2 className="font-display text-3xl font-bold text-[#111114]">Rides & Attractions</h2>
+            <h2 className="font-display text-3xl font-bold text-[#1F1A17]">Rides & Attractions</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {rides.map((ride) => (
-                <div key={ride.id} className="border border-stone-200 bg-white p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4A0E17]">
+                <div key={ride.id} className="border border-[#E6DFD3] bg-white p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#7A1C33]">
                     {ride.ageGroup} · {ride.durationMinutes} min
                   </p>
-                  <h3 className="font-display mt-1 text-xl font-bold text-[#111114]">
+                  <h3 className="font-display mt-1 text-xl font-bold text-[#1F1A17]">
                     {lang === 'ur' && ride.nameUr ? ride.nameUr : ride.name}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-stone-600">{ride.description}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#645A52]">{ride.description}</p>
                 </div>
               ))}
             </div>
 
             {/* Booking Reference Lookup */}
-            <div className="mt-10 border border-stone-200 bg-white p-6">
-              <h3 className="font-display text-2xl font-bold text-[#111114]">Verify Existing Booking</h3>
+            <div className="mt-10 border border-[#E6DFD3] bg-white p-6">
+              <h3 className="font-display text-2xl font-bold text-[#1F1A17]">Verify Existing Booking</h3>
               <form onSubmit={handleLookup} className="mt-4 grid gap-3 sm:grid-cols-3">
                 <input
                   required
                   placeholder="Ref (e.g. JL-8841A2)"
                   value={lookupRef}
                   onChange={(e) => setLookupRef(e.target.value)}
-                  className="h-10 border border-stone-300 px-3 text-xs uppercase"
+                  className="h-10 border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-xs uppercase"
                 />
                 <input
                   required
                   placeholder="Phone (e.g. 0300-4455667)"
                   value={lookupPhone}
                   onChange={(e) => setLookupPhone(e.target.value)}
-                  className="h-10 border border-stone-300 px-3 text-xs"
+                  className="h-10 border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-xs"
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-10 items-center justify-center gap-1.5 bg-[#0B0B0E] text-xs font-semibold text-[#DFC070]"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 bg-[#7A1C33] text-xs font-semibold text-white hover:bg-[#92243F]"
                 >
                   <Search className="h-3.5 w-3.5" /> Check Pass
                 </button>
@@ -161,8 +169,8 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
 
           {/* Ticket Booking Form */}
           <div className="lg:col-span-5">
-            <div className="luxury-3d-shadow border border-[#C8A24E]/50 bg-white p-6 sm:p-8">
-              <div className="flex items-center gap-2 text-[#4A0E17]">
+            <div className="luxury-3d-shadow border border-[#D8CEBE] bg-white p-6 sm:p-8">
+              <div className="flex items-center gap-2 text-[#7A1C33]">
                 <Ticket className="h-5 w-5" />
                 <h2 className="font-display text-2xl font-bold">Book Online Passes</h2>
               </div>
@@ -173,10 +181,10 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
                     <CheckCircle2 className="h-6 w-6" />
                     <span className="font-bold">Passes Reserved</span>
                   </div>
-                  <div className="border border-stone-200 bg-[#FAF8F5] p-4 text-sm">
-                    <p className="text-xs text-stone-500">Booking Reference</p>
-                    <p className="font-mono-tabular text-2xl font-bold text-[#4A0E17]">{confirmedBooking.bookingRef}</p>
-                    <p className="mt-2 text-xs text-stone-700">
+                  <div className="border border-[#E6DFD3] bg-[#FAF8F4] p-4 text-sm">
+                    <p className="text-xs text-[#645A52]">Booking Reference</p>
+                    <p className="font-mono-tabular text-2xl font-bold text-[#7A1C33]">{confirmedBooking.bookingRef}</p>
+                    <p className="mt-2 text-xs text-[#4A423C]">
                       {confirmedBooking.visitorName} · {confirmedBooking.ticketCount} Passes · {confirmedBooking.visitDate}
                     </p>
                     <p className="font-mono-tabular mt-1 font-bold">{formatPKR(confirmedBooking.totalAmount)}</p>
@@ -184,7 +192,7 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
                   <button
                     type="button"
                     onClick={() => setConfirmedBooking(null)}
-                    className="h-10 w-full bg-[#4A0E17] text-xs font-bold uppercase text-white"
+                    className="h-10 w-full bg-[#7A1C33] text-xs font-bold uppercase text-white hover:bg-[#92243F]"
                   >
                     Book Another Pass
                   </button>
@@ -192,44 +200,42 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
               ) : (
                 <form onSubmit={handleBook} className="mt-5 space-y-4">
                   <div>
-                    <label htmlFor="jl-name" className="block text-xs font-semibold text-stone-600">Visitor Name *</label>
+                    <label htmlFor="jl-name" className="block text-xs font-semibold text-[#645A52]">Visitor Name *</label>
                     <input
                       id="jl-name"
                       required
                       value={visitorName}
                       onChange={(e) => setVisitorName(e.target.value)}
-                      className="mt-1 h-10 w-full border border-stone-300 px-3 text-sm"
+                      className="mt-1 h-10 w-full border border-[#D8CEBE] px-3 text-sm"
                     />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="jl-phone" className="block text-xs font-semibold text-stone-600">Phone *</label>
+                      <label htmlFor="jl-phone" className="block text-xs font-semibold text-[#645A52]">Phone *</label>
                       <input
                         id="jl-phone"
                         required
                         placeholder="03XX-XXXXXXX"
                         value={visitorPhone}
                         onChange={(e) => setVisitorPhone(e.target.value)}
-                        className="mt-1 h-10 w-full border border-stone-300 px-3 text-sm"
+                        className="mt-1 h-10 w-full border border-[#D8CEBE] px-3 text-sm"
                       />
                     </div>
                     <div>
-                      <label htmlFor="jl-date" className="block text-xs font-semibold text-stone-600">Visit Date *</label>
-                      <div className="relative">
-                        <input
-                          id="jl-date"
-                          type="date"
-                          required
-                          value={visitDate}
-                          onChange={(e) => setVisitDate(e.target.value)}
-                          className="mt-1 h-10 w-full border border-stone-300 px-3 text-sm"
-                        />
-                      </div>
+                      <label htmlFor="jl-date" className="block text-xs font-semibold text-[#645A52]">Visit Date *</label>
+                      <input
+                        id="jl-date"
+                        type="date"
+                        required
+                        value={visitDate}
+                        onChange={(e) => setVisitDate(e.target.value)}
+                        className="mt-1 h-10 w-full border border-[#D8CEBE] px-3 text-sm"
+                      />
                     </div>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="jl-count" className="block text-xs font-semibold text-stone-600">Number of Tickets</label>
+                      <label htmlFor="jl-count" className="block text-xs font-semibold text-[#645A52]">Number of Tickets</label>
                       <input
                         id="jl-count"
                         type="number"
@@ -237,16 +243,16 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
                         max={50}
                         value={ticketCount}
                         onChange={(e) => setTicketCount(Math.max(1, Number(e.target.value)))}
-                        className="font-mono-tabular mt-1 h-10 w-full border border-stone-300 px-3 text-sm"
+                        className="font-mono-tabular mt-1 h-10 w-full border border-[#D8CEBE] px-3 text-sm"
                       />
                     </div>
                     <div>
-                      <label htmlFor="jl-pay" className="block text-xs font-semibold text-stone-600">Payment</label>
+                      <label htmlFor="jl-pay" className="block text-xs font-semibold text-[#645A52]">Payment</label>
                       <select
                         id="jl-pay"
                         value={paymentMethod}
                         onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                        className="mt-1 h-10 w-full border border-stone-300 px-2 text-sm"
+                        className="mt-1 h-10 w-full border border-[#D8CEBE] px-2 text-sm"
                       >
                         <option value="Cash on Delivery">Pay at Gate</option>
                         <option value="JazzCash">JazzCash</option>
@@ -255,12 +261,12 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
                       </select>
                     </div>
                   </div>
-                  <div className="border-t border-stone-200 pt-3 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-stone-600">
+                  <div className="flex items-center justify-between border-t border-[#E6DFD3] pt-3">
+                    <span className="text-xs font-semibold text-[#645A52]">
                       <Calendar className="mr-1 inline h-3.5 w-3.5" />
                       {ticketCount} × {formatPKR(ticketPrice)}
                     </span>
-                    <span className="font-mono-tabular text-xl font-bold text-[#4A0E17]">
+                    <span className="font-mono-tabular text-xl font-bold text-[#7A1C33]">
                       {formatPKR(ticketCount * ticketPrice)}
                     </span>
                   </div>
@@ -268,7 +274,7 @@ export function JoylandParkView({ rides, ticketPrice, user, lang }: JoylandParkV
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="h-12 w-full bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#631420]"
+                    className="h-12 w-full bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]"
                   >
                     {submitting ? 'Confirming...' : 'Confirm Joyland Booking'}
                   </button>

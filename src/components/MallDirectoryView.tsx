@@ -33,11 +33,11 @@ export function MallDirectoryView({ shops, lang }: MallDirectoryViewProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="border-b border-stone-200 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A0E17]">
+      <div className="border-b border-[#E6DFD3] pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
           Main Lari Adda, Qadirabad
         </p>
-        <h1 className="font-display mt-2 text-4xl font-bold text-[#111114]">
+        <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17]">
           {lang === 'ur' ? 'مال ڈائریکٹری اور فلور گائیڈ' : 'Mall Directory & 3D Floor Guide'}
         </h1>
       </div>
@@ -54,12 +54,12 @@ export function MallDirectoryView({ shops, lang }: MallDirectoryViewProps) {
               onClick={() => setSelectedFloor(floor)}
               className={`luxury-3d-surface border p-5 text-left transition ${
                 active
-                  ? 'border-[#C8A24E] bg-[#0B0B0E] text-[#FAF8F5] shadow-lg'
-                  : 'border-stone-200 bg-white text-[#111114] hover:border-[#4A0E17]'
+                  ? 'border-[#7A1C33] bg-[#7A1C33] text-white shadow-lg'
+                  : 'border-[#E6DFD3] bg-white text-[#1F1A17] hover:border-[#B88B38]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <Building2 className={`h-5 w-5 ${active ? 'text-[#DFC070]' : 'text-[#4A0E17]'}`} />
+                <Building2 className={`h-5 w-5 ${active ? 'text-[#F5ECD7]' : 'text-[#7A1C33]'}`} />
                 <span className="font-mono-tabular text-xs font-semibold">{count} Units</span>
               </div>
               <p className="font-display mt-3 text-xl font-bold">{floor === 'All' ? 'All Floors' : floor}</p>
@@ -71,13 +71,13 @@ export function MallDirectoryView({ shops, lang }: MallDirectoryViewProps) {
       <div className="mt-6 flex items-center gap-3">
         <div className="relative max-w-md flex-1">
           <label htmlFor="dir-search" className="sr-only">Search shops</label>
-          <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-stone-400" />
+          <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#645A52]" />
           <input
             id="dir-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search shop name, category, or unit..."
-            className="h-10 w-full border border-stone-300 bg-white pr-3 pl-9 text-xs outline-none focus:border-[#4A0E17]"
+            className="h-10 w-full border border-[#D8CEBE] bg-white pr-3 pl-9 text-xs outline-none focus:border-[#7A1C33]"
           />
         </div>
       </div>
@@ -85,23 +85,23 @@ export function MallDirectoryView({ shops, lang }: MallDirectoryViewProps) {
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visibleShops.map((shop) => (
           <Tilt3DCard key={shop.id} maxTilt={4}>
-            <article className="luxury-3d-shadow flex h-full flex-col border border-stone-200 bg-white">
-              <div className="aspect-[16/9] overflow-hidden bg-[#F2EDE4]">
+            <article className="luxury-3d-shadow flex h-full flex-col border border-[#E6DFD3] bg-white">
+              <div className="aspect-[16/9] overflow-hidden bg-[#FAF8F4]">
                 <ResilientImage src={shop.image} alt={shop.name} title={shop.name} subtitle={shop.floor} />
               </div>
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4A0E17]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#7A1C33]">
                     {shop.floor} · Unit {shop.unitNumber} · {shop.category}
                   </p>
-                  <h2 className="font-display mt-1 text-2xl font-bold text-[#111114]">{shop.name}</h2>
-                  <p className="mt-2 text-xs leading-relaxed text-stone-600">{shop.description}</p>
+                  <h2 className="font-display mt-1 text-2xl font-bold text-[#1F1A17]">{shop.name}</h2>
+                  <p className="mt-2 text-xs leading-relaxed text-[#645A52]">{shop.description}</p>
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-stone-600">
-                    <Phone className="h-3.5 w-3.5 text-[#4A0E17]" /> {shop.phone}
+                <div className="mt-4 flex items-center justify-between border-t border-[#F3EFE7] pt-3 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[#645A52]">
+                    <Phone className="h-3.5 w-3.5 text-[#7A1C33]" /> {shop.phone}
                   </span>
-                  <span className={shop.isOpen ? 'font-semibold text-emerald-700' : 'text-stone-500'}>
+                  <span className={shop.isOpen ? 'font-semibold text-emerald-700' : 'text-[#645A52]'}>
                     {shop.isOpen ? 'Open Daily' : 'Closed'}
                   </span>
                 </div>

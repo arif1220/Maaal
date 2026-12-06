@@ -27,10 +27,10 @@ export function ProductCard({
   const outOfStock = !product.isAvailable || product.stockQty <= 0;
 
   return (
-    <Tilt3DCard maxTilt={5} className="h-full">
-      <article className="luxury-3d-shadow group flex h-full flex-col border border-stone-200/90 bg-white transition-colors hover:border-[#C8A24E]">
-        {/* Media Frame */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-[#F2EDE4]">
+    <Tilt3DCard maxTilt={4} className="h-full">
+      <article className="luxury-3d-shadow group flex h-full flex-col border border-[#E6DFD3] bg-white transition-colors hover:border-[#B88B38]">
+        {/* Media Frame: square + object-contain keeps product posters completely uncropped */}
+        <div className="relative aspect-square overflow-hidden bg-[#FAF8F4] p-2">
           <button
             type="button"
             onClick={() => onSelect(product)}
@@ -43,13 +43,12 @@ export function ProductCard({
               title={title}
               subtitle={`${product.brand} · ${product.sku}`}
               storeType={product.storeType}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]"
             />
           </button>
 
-          {/* Single quiet top-left text tag if discounted or new */}
           {(discountPct > 0 || product.isNewArrival) && (
-            <span className="pointer-events-none absolute top-3 left-3 bg-[#0B0B0E]/85 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-[#DFC070]">
+            <span className="pointer-events-none absolute top-3 left-3 border border-[#D8CEBE] bg-white/95 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-[#7A1C33] shadow-xs">
               {discountPct > 0 ? `Save ${discountPct}%` : 'New Arrival'}
             </span>
           )}
@@ -60,8 +59,8 @@ export function ProductCard({
             aria-label={isFavorite ? `Remove ${product.name} from favorites` : `Save ${product.name} to favorites`}
             className={`absolute top-3 right-3 flex h-9 w-9 items-center justify-center border transition ${
               isFavorite
-                ? 'border-[#4A0E17] bg-[#4A0E17] text-white'
-                : 'border-stone-200 bg-white/90 text-[#111114] hover:border-[#4A0E17] hover:text-[#4A0E17]'
+                ? 'border-[#7A1C33] bg-[#7A1C33] text-white'
+                : 'border-[#E6DFD3] bg-white/95 text-[#1F1A17] hover:border-[#7A1C33] hover:text-[#7A1C33]'
             }`}
           >
             <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -71,26 +70,26 @@ export function ProductCard({
         {/* Clean Unboxed Metadata */}
         <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#5C5752]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#645A52]">
               {product.brand} · {product.category}
             </p>
-            <h3 className="font-display mt-1 text-xl font-semibold leading-snug text-[#111114]">
+            <h3 className="font-display mt-1 text-xl font-semibold leading-snug text-[#1F1A17]">
               <button
                 type="button"
                 onClick={() => onSelect(product)}
-                className="text-left hover:text-[#4A0E17]"
+                className="text-left hover:text-[#7A1C33]"
               >
                 {title}
               </button>
             </h3>
-            <p className="font-mono-tabular mt-1 text-xs text-stone-500">
+            <p className="font-mono-tabular mt-1 text-xs text-[#645A52]">
               {product.sku} · {product.colors.slice(0, 2).join(', ')}
             </p>
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-stone-100 pt-3">
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F3EFE7] pt-3">
             <div>
-              <span className="font-mono-tabular text-base font-bold text-[#4A0E17]">
+              <span className="font-mono-tabular text-base font-bold text-[#7A1C33]">
                 {formatPKR(effectivePrice)}
               </span>
               {discountPct > 0 && (
@@ -105,9 +104,9 @@ export function ProductCard({
               disabled={outOfStock}
               onClick={() => onQuickAdd(product)}
               aria-label={`Add ${product.name} to bag`}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#0B0B0E] px-3.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#4A0E17] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#7A1C33] bg-[#FBF4F6] px-3.5 text-xs font-semibold text-[#7A1C33] transition hover:bg-[#7A1C33] hover:text-white disabled:cursor-not-allowed disabled:border-stone-200 disabled:bg-stone-200 disabled:text-stone-500"
             >
-              <ShoppingBag className="h-3.5 w-3.5 text-[#DFC070]" />
+              <ShoppingBag className="h-3.5 w-3.5" />
               <span>{outOfStock ? 'Sold Out' : lang === 'ur' ? 'شامل کریں' : 'Add'}</span>
             </button>
           </div>

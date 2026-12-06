@@ -32,6 +32,7 @@ import {
   TermsView,
 } from './components/StaticPages';
 import { AdminDashboard } from './components/AdminDashboard';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const INITIAL_CMS: CmsContent = {
   heroTitle: 'Mall of Qadirabad by Riwaj',
@@ -39,6 +40,7 @@ const INITIAL_CMS: CmsContent = {
   heroSubtitle: 'Fashion Beyond Trends — Couture, Prime Mart Essentials & Joyland Family Park at Main Lari Adda, Qadirabad.',
   heroSubtitleUr: 'فیشن بیونڈ ٹرینڈز — مین لاری اڈہ قادر آباد میں لگژری ملبوسات، پرائم مارٹ اور جوائے لینڈ فیملی پارک۔',
   heroBannerImage: '/src/assets/images/hero_mall_atrium_1795959113376.jpg',
+  joylandBannerImage: '/assets/aistudio/U_1b6032ff.png',
   promoStripText: 'Complimentary Nationwide Delivery on Orders Over Rs. 5,000 · Use Code RIWAJ10 for 10% Off',
   promoStripEnabled: true,
   joylandTicketPrice: 500,
@@ -272,7 +274,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-[#111114]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] text-[#1F1A17]">
       <Navbar
         lang={lang}
         onToggleLang={() => setLang((l) => (l === 'en' ? 'ur' : 'en'))}
@@ -403,6 +405,7 @@ export default function App() {
           <JoylandParkView
             rides={joyland.rides}
             ticketPrice={joyland.ticketPrice}
+            bannerImage={cms.joylandBannerImage}
             user={user}
             lang={lang}
           />
@@ -437,6 +440,8 @@ export default function App() {
         onRemoveItem={removeCartItem}
         onNavigate={navigate}
       />
+
+      <OfflineIndicator />
     </div>
   );
 }

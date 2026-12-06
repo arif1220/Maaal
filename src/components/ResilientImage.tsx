@@ -32,21 +32,21 @@ export function ResilientImage({
       <div
         className={`relative flex flex-col items-center justify-center overflow-hidden p-6 text-center ${
           isPrime
-            ? 'bg-gradient-to-br from-[#16161B] via-[#261116] to-[#111114] text-[#FAF8F5]'
-            : 'bg-gradient-to-br from-[#2B060C] via-[#4A0E17] to-[#141418] text-[#FAF8F5]'
+            ? 'bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F3EFE7] text-[#1F1A17]'
+            : 'bg-gradient-to-br from-[#FBF4F6] via-[#FAF8F4] to-[#F3EFE7] text-[#1F1A17]'
         } ${className}`}
         role="img"
         aria-label={alt}
       >
-        <div className="pointer-events-none absolute inset-3 border border-[#C8A24E]/30" />
-        <div className="mb-3 flex h-12 w-12 items-center justify-center border border-[#C8A24E]/50 bg-[#0B0B0E]/60 text-[#C8A24E]">
+        <div className="pointer-events-none absolute inset-3 border border-[#D8CEBE]" />
+        <div className="mb-3 flex h-12 w-12 items-center justify-center border border-[#D8CEBE] bg-white text-[#7A1C33]">
           {isPrime ? <Package className="h-5 w-5" /> : storeType === 'fashion' ? <ShoppingBag className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
         </div>
-        <p className="font-display text-lg font-semibold tracking-wide text-[#FAF8F5]">
+        <p className="font-display text-lg font-semibold tracking-wide text-[#1F1A17]">
           {title || alt}
         </p>
         {subtitle && (
-          <p className="mt-1 text-xs tracking-wider text-[#C8A24E]">{subtitle}</p>
+          <p className="mt-1 text-xs tracking-wider text-[#645A52]">{subtitle}</p>
         )}
       </div>
     );

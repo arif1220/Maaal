@@ -42,6 +42,7 @@ import type {
 } from '../types';
 import { formatPKR, hasPermission } from '../utils/commerce';
 import { InvoiceModal } from './InvoiceModal';
+import { AdminImageUploader } from './admin/AdminImageUploader';
 import {
   AdminCmsPanel,
   AdminCouponsPanel,
@@ -146,6 +147,7 @@ export function AdminDashboard({
   const [prodStock, setProdStock] = useState(10);
   const [prodImages, setProdImages] = useState('');
   const [prodDesc, setProdDesc] = useState('');
+  const [prodDescUr, setProdDescUr] = useState('');
   const [prodFeatured, setProdFeatured] = useState(false);
   const [prodBestseller, setProdBestseller] = useState(false);
   const [prodNew, setProdNew] = useState(true);
@@ -261,6 +263,7 @@ export function AdminDashboard({
     setProdStock(20);
     setProdImages('');
     setProdDesc('');
+    setProdDescUr('');
     setProdFeatured(false);
     setProdBestseller(false);
     setProdNew(true);
@@ -285,6 +288,7 @@ export function AdminDashboard({
     setProdStock(p.stockQty);
     setProdImages(p.images.join(', '));
     setProdDesc(p.description);
+    setProdDescUr(p.descriptionUr);
     setProdFeatured(p.isFeatured);
     setProdBestseller(p.isBestseller);
     setProdNew(p.isNewArrival);
@@ -311,6 +315,7 @@ export function AdminDashboard({
       stockQty: Number(prodStock),
       images: prodImages.split(',').map((u) => u.trim()).filter(Boolean),
       description: prodDesc,
+      descriptionUr: prodDescUr,
       isFeatured: prodFeatured,
       isBestseller: prodBestseller,
       isNewArrival: prodNew,
@@ -335,31 +340,31 @@ export function AdminDashboard({
   if (!user || user.accountType !== 'staff') {
     const showClaimForm = bootstrap && !bootstrap.hasClaimedAdmin && !bootstrap.hasEnvPasscode;
     return (
-      <div className="min-h-[80vh] bg-[#0B0B0E] px-4 py-14 text-[#FAF8F5]">
-        <div className="mx-auto max-w-md border border-[#C8A24E]/40 bg-[#141418] p-8 shadow-2xl">
+      <div className="flex min-h-screen items-center bg-[#FAF8F4] px-4 py-14 text-[#1F1A17]">
+        <div className="luxury-light-3d-shadow mx-auto w-full max-w-md border border-[#D8CEBE] bg-white p-8">
           <div className="flex items-center gap-3">
             <img
               src="/assets/aistudio/Mall1_b5aaafad.png"
               alt="Mall of Qadirabad Logo"
-              className="h-12 w-12 shrink-0 rounded-full border border-[#C8A24E]/60 bg-[#0B0B0E] object-contain"
+              className="h-12 w-12 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#DFC070]">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
                 Mall of Qadirabad by Riwaj
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold text-white">
+              <h1 className="font-display mt-1 text-3xl font-bold text-[#1F1A17]">
                 {showClaimForm ? 'Initial Admin Account Setup' : 'Staff & Admin Portal'}
               </h1>
             </div>
           </div>
-          <p className="mt-2 text-xs text-stone-400">
+          <p className="mt-2 text-xs text-[#645A52]">
             {showClaimForm
               ? 'Create the primary Administrator account to initialize role-based access control.'
               : 'Sign in with your authorized staff or administrator credentials.'}
           </p>
 
           {bootstrapError && (
-            <p className="mt-3 border border-amber-500/40 bg-amber-950/50 px-3 py-2 text-xs text-amber-200">
+            <p className="mt-3 border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
               API Connection Notice: {bootstrapError}
             </p>
           )}
@@ -367,44 +372,44 @@ export function AdminDashboard({
           {showClaimForm ? (
             <form onSubmit={handleClaimAdmin} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="claim-name" className="block text-xs font-semibold text-stone-300">Owner / Admin Name</label>
-                <input id="claim-name" required value={claimName} onChange={(e) => setClaimName(e.target.value)} className="mt-1 h-11 w-full border border-white/15 bg-[#0B0B0E] px-3 text-sm text-white" />
+                <label htmlFor="claim-name" className="block text-xs font-semibold text-[#4A423C]">Owner / Admin Name</label>
+                <input id="claim-name" required value={claimName} onChange={(e) => setClaimName(e.target.value)} className="mt-1 h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-sm text-[#1F1A17]" />
               </div>
               <div>
-                <label htmlFor="claim-email" className="block text-xs font-semibold text-stone-300">Admin Email</label>
-                <input id="claim-email" type="email" required value={claimEmail} onChange={(e) => setClaimEmail(e.target.value)} className="mt-1 h-11 w-full border border-white/15 bg-[#0B0B0E] px-3 text-sm text-white" />
+                <label htmlFor="claim-email" className="block text-xs font-semibold text-[#4A423C]">Admin Email</label>
+                <input id="claim-email" type="email" required value={claimEmail} onChange={(e) => setClaimEmail(e.target.value)} className="mt-1 h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-sm text-[#1F1A17]" />
               </div>
               <div>
-                <label htmlFor="claim-phone" className="block text-xs font-semibold text-stone-300">Phone</label>
-                <input id="claim-phone" required value={claimPhone} onChange={(e) => setClaimPhone(e.target.value)} className="mt-1 h-11 w-full border border-white/15 bg-[#0B0B0E] px-3 text-sm text-white" />
+                <label htmlFor="claim-phone" className="block text-xs font-semibold text-[#4A423C]">Phone</label>
+                <input id="claim-phone" required value={claimPhone} onChange={(e) => setClaimPhone(e.target.value)} className="mt-1 h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-sm text-[#1F1A17]" />
               </div>
               <div>
-                <label htmlFor="claim-pass" className="block text-xs font-semibold text-stone-300">Choose Admin Password (8+ chars)</label>
-                <input id="claim-pass" type="password" required minLength={8} value={claimPass} onChange={(e) => setClaimPass(e.target.value)} className="mt-1 h-11 w-full border border-white/15 bg-[#0B0B0E] px-3 text-sm text-white" />
+                <label htmlFor="claim-pass" className="block text-xs font-semibold text-[#4A423C]">Choose Admin Password (8+ chars)</label>
+                <input id="claim-pass" type="password" required minLength={8} value={claimPass} onChange={(e) => setClaimPass(e.target.value)} className="mt-1 h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-sm text-[#1F1A17]" />
               </div>
-              {authError && <p role="alert" className="text-xs text-red-400">{authError}</p>}
-              <button type="submit" disabled={authLoading} className="h-12 w-full bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white ring-1 ring-[#C8A24E] hover:bg-[#631420]">
+              {authError && <p role="alert" className="text-xs text-red-700">{authError}</p>}
+              <button type="submit" disabled={authLoading} className="h-12 w-full bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]">
                 {authLoading ? 'Claiming...' : 'Claim Primary Admin Account'}
               </button>
             </form>
           ) : (
             <form onSubmit={handleStaffLogin} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="staff-email" className="block text-xs font-semibold text-stone-300">Staff Email</label>
-                <input id="staff-email" type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="mt-1 h-11 w-full border border-white/15 bg-[#0B0B0E] px-3 text-sm text-white" />
+                <label htmlFor="staff-email" className="block text-xs font-semibold text-[#4A423C]">Staff Email</label>
+                <input id="staff-email" type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="mt-1 h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-sm text-[#1F1A17]" />
               </div>
               <div>
-                <label htmlFor="staff-pass" className="block text-xs font-semibold text-stone-300">Password</label>
-                <input id="staff-pass" type="password" required value={loginPass} onChange={(e) => setLoginPass(e.target.value)} className="mt-1 h-11 w-full border border-white/15 bg-[#0B0B0E] px-3 text-sm text-white" />
+                <label htmlFor="staff-pass" className="block text-xs font-semibold text-[#4A423C]">Password</label>
+                <input id="staff-pass" type="password" required value={loginPass} onChange={(e) => setLoginPass(e.target.value)} className="mt-1 h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-3 text-sm text-[#1F1A17]" />
               </div>
-              {authError && <p role="alert" className="text-xs text-red-400">{authError}</p>}
-              <button type="submit" disabled={authLoading} className="h-12 w-full bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white ring-1 ring-[#C8A24E] hover:bg-[#631420]">
+              {authError && <p role="alert" className="text-xs text-red-700">{authError}</p>}
+              <button type="submit" disabled={authLoading} className="h-12 w-full bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]">
                 {authLoading ? 'Signing In...' : 'Enter Management Console'}
               </button>
             </form>
           )}
 
-          <button type="button" onClick={onBackToStorefront} className="mt-5 w-full text-center text-xs text-stone-400 hover:text-[#DFC070]">
+          <button type="button" onClick={onBackToStorefront} className="mt-5 w-full text-center text-xs font-medium text-[#645A52] hover:text-[#7A1C33]">
             Return to Storefront
           </button>
         </div>
@@ -451,19 +456,19 @@ export function AdminDashboard({
   const maxRev = Math.max(1, ...(summary?.salesSeries.map((s) => s.revenue) ?? [1]));
 
   return (
-    <div className="min-h-screen bg-[#F2EDE4] text-[#111114]">
+    <div className="min-h-screen bg-[#FAF8F4] text-[#1F1A17]">
       <div className="flex flex-col lg:flex-row">
-        {/* Sidebar */}
-        <aside className="no-print w-full shrink-0 bg-[#0B0B0E] text-[#FAF8F5] lg:min-h-screen lg:w-64">
-          <div className="flex items-center gap-3 border-b border-white/10 p-5">
+        {/* Light Luxury Sidebar */}
+        <aside className="no-print w-full shrink-0 border-b border-[#E6DFD3] bg-white text-[#1F1A17] lg:min-h-screen lg:w-64 lg:border-r lg:border-b-0">
+          <div className="flex items-center gap-3 border-b border-[#E6DFD3] p-5">
             <img
               src="/assets/aistudio/Mall1_b5aaafad.png"
               alt="Mall of Qadirabad Logo"
-              className="h-10 w-10 shrink-0 rounded-full border border-[#C8A24E]/50 bg-[#0B0B0E] object-contain"
+              className="h-10 w-10 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
             />
             <div className="min-w-0">
-              <p className="font-display truncate text-xl font-bold text-[#DFC070]">Mall of Qadirabad</p>
-              <p className="mt-0.5 truncate text-xs text-stone-400">
+              <p className="font-display truncate text-xl font-bold text-[#7A1C33]">Mall of Qadirabad</p>
+              <p className="mt-0.5 truncate text-xs text-[#645A52]">
                 {user.name} · <span className="uppercase">{user.role?.replace('_', ' ')}</span>
               </p>
             </div>
@@ -478,8 +483,8 @@ export function AdminDashboard({
                   onClick={() => setActiveTab(item.id)}
                   className={`flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-medium transition ${
                     activeTab === item.id
-                      ? 'bg-[#4A0E17] text-white'
-                      : 'text-stone-300 hover:bg-white/5 hover:text-[#DFC070]'
+                      ? 'bg-[#7A1C33] text-white'
+                      : 'text-[#4A423C] hover:bg-[#F3EFE7] hover:text-[#7A1C33]'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -488,11 +493,11 @@ export function AdminDashboard({
               );
             })}
           </nav>
-          <div className="border-t border-white/10 p-4 space-y-2">
-            <button type="button" onClick={onBackToStorefront} className="w-full border border-white/15 py-2 text-xs text-stone-300 hover:text-white">
+          <div className="border-t border-[#E6DFD3] p-4 space-y-2">
+            <button type="button" onClick={onBackToStorefront} className="w-full border border-[#D8CEBE] bg-[#FAF8F4] py-2 text-xs font-medium text-[#1F1A17] hover:border-[#7A1C33] hover:text-[#7A1C33]">
               View Storefront
             </button>
-            <button type="button" onClick={onLogout} className="flex w-full items-center justify-center gap-1.5 bg-white/10 py-2 text-xs text-stone-200 hover:bg-red-900/50">
+            <button type="button" onClick={onLogout} className="flex w-full items-center justify-center gap-1.5 border border-red-200 bg-red-50 py-2 text-xs font-medium text-red-800 hover:bg-red-100">
               <LogOut className="h-3.5 w-3.5" /> Sign Out
             </button>
           </div>
@@ -503,7 +508,7 @@ export function AdminDashboard({
           {/* Top Bar with Notification Bell */}
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-stone-300 pb-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#4A0E17]">Management Console</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#7A1C33]">Management Console</p>
               <h1 className="font-display text-3xl font-bold capitalize">
                 {visibleNav.find((n) => n.id === activeTab)?.label ?? 'Dashboard'}
               </h1>
@@ -514,11 +519,11 @@ export function AdminDashboard({
                 type="button"
                 onClick={() => setNotifDropdownOpen((v) => !v)}
                 aria-label="Toggle admin notifications"
-                className="relative inline-flex h-10 items-center gap-2 border border-stone-300 bg-white px-4 text-xs font-semibold hover:border-[#4A0E17]"
+                className="relative inline-flex h-10 items-center gap-2 border border-stone-300 bg-white px-4 text-xs font-semibold hover:border-[#7A1C33]"
               >
-                <Bell className="h-4 w-4 text-[#4A0E17]" />
+                <Bell className="h-4 w-4 text-[#7A1C33]" />
                 <span>Alerts</span>
-                <span className="font-mono-tabular bg-[#4A0E17] px-1.5 py-0.5 text-[11px] text-white">
+                <span className="font-mono-tabular bg-[#7A1C33] px-1.5 py-0.5 text-[11px] text-white">
                   {unreadNotifs}
                 </span>
               </button>
@@ -537,7 +542,7 @@ export function AdminDashboard({
                           setActionError(err instanceof Error ? err.message : 'Unable to mark notifications read.');
                         }
                       }}
-                      className="text-xs font-semibold text-[#4A0E17] hover:underline"
+                      className="text-xs font-semibold text-[#7A1C33] hover:underline"
                     >
                       Mark all read
                     </button>
@@ -545,7 +550,7 @@ export function AdminDashboard({
                   <div className="mt-2 max-h-64 divide-y divide-stone-100 overflow-y-auto text-xs">
                     {notifications.slice(0, 8).map((n) => (
                       <div key={n.id} className="py-2">
-                        <p className={`font-semibold ${n.isRead ? 'text-stone-600' : 'text-[#4A0E17]'}`}>{n.title}</p>
+                        <p className={`font-semibold ${n.isRead ? 'text-stone-600' : 'text-[#7A1C33]'}`}>{n.title}</p>
                         <p className="text-stone-500">{n.message}</p>
                       </div>
                     ))}
@@ -594,7 +599,7 @@ export function AdminDashboard({
                 ].map((kpi) => (
                   <div key={kpi.label} className="border border-stone-200 bg-white p-5">
                     <p className="text-xs uppercase tracking-wider text-stone-500">{kpi.label}</p>
-                    <p className="font-mono-tabular mt-2 text-2xl font-bold text-[#111114]">{kpi.val}</p>
+                    <p className="font-mono-tabular mt-2 text-2xl font-bold text-[#1F1A17]">{kpi.val}</p>
                   </div>
                 ))}
               </div>
@@ -614,7 +619,7 @@ export function AdminDashboard({
                             <span className="font-mono-tabular text-[11px] font-medium text-stone-600">{formatPKR(pt.revenue)}</span>
                             <div
                               style={{ height: `${barPx}px` }}
-                              className="w-full max-w-[44px] bg-[#4A0E17] transition-all hover:bg-[#631420]"
+                              className="w-full max-w-[44px] bg-[#7A1C33] transition-all hover:bg-[#92243F]"
                               title={`${pt.date}: ${formatPKR(pt.revenue)}`}
                             />
                             <span className="font-mono-tabular text-[11px] text-stone-500">{pt.date.slice(5)}</span>
@@ -631,7 +636,7 @@ export function AdminDashboard({
                   <div className="mt-3 divide-y divide-stone-100 text-xs">
                     {summary.recentActivities.slice(0, 8).map((act) => (
                       <div key={act.id} className="py-2.5">
-                        <p className="font-semibold text-[#111114]">{act.action} — {act.actorName}</p>
+                        <p className="font-semibold text-[#1F1A17]">{act.action} — {act.actorName}</p>
                         <p className="text-stone-500">{act.details}</p>
                       </div>
                     ))}
@@ -651,14 +656,14 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => openNewProductForm(activeTab === 'primemart' ? 'prime_mart' : 'fashion')}
-                  className="inline-flex items-center gap-2 bg-[#4A0E17] px-4 py-2.5 text-xs font-bold uppercase text-white"
+                  className="inline-flex items-center gap-2 bg-[#7A1C33] px-4 py-2.5 text-xs font-bold uppercase text-white"
                 >
                   <Plus className="h-4 w-4" /> Add Product
                 </button>
               </div>
 
               {showProductForm && (
-                <form onSubmit={handleSaveProduct} className="border border-[#C8A24E] bg-white p-6 space-y-4">
+                <form onSubmit={handleSaveProduct} className="space-y-4 border border-[#B88B38] bg-white p-6">
                   <h3 className="font-display text-2xl font-bold">
                     {editingProduct ? `Edit ${editingProduct.name}` : 'New Product'}
                   </h3>
@@ -680,8 +685,17 @@ export function AdminDashboard({
                     <input placeholder="Sizes (comma separated)" value={prodSizes} onChange={(e) => setProdSizes(e.target.value)} className="h-10 border border-stone-300 px-3 text-xs" />
                     <input placeholder="Colors (comma separated)" value={prodColors} onChange={(e) => setProdColors(e.target.value)} className="h-10 border border-stone-300 px-3 text-xs" />
                     <input type="number" min={0} placeholder="Stock Qty" value={prodStock} onChange={(e) => setProdStock(Number(e.target.value))} className="font-mono-tabular h-10 border border-stone-300 px-3 text-xs" />
-                    <input placeholder="Image URLs (comma separated)" value={prodImages} onChange={(e) => setProdImages(e.target.value)} className="h-10 border border-stone-300 px-3 text-xs sm:col-span-3" />
-                    <textarea rows={2} placeholder="Product description" value={prodDesc} onChange={(e) => setProdDesc(e.target.value)} className="border border-stone-300 p-2 text-xs sm:col-span-3" />
+                    <div className="sm:col-span-3 space-y-2">
+                      <AdminImageUploader
+                        label="Product Images"
+                        multiple
+                        values={prodImages.split(',').map((u) => u.trim()).filter(Boolean)}
+                        onChange={(urls) => setProdImages(urls.join(', '))}
+                      />
+                      <input placeholder="Image URLs (comma separated)" value={prodImages} onChange={(e) => setProdImages(e.target.value)} className="h-10 w-full border border-stone-300 px-3 text-xs" />
+                    </div>
+                    <textarea rows={3} placeholder="Product description (English)" value={prodDesc} onChange={(e) => setProdDesc(e.target.value)} className="border border-stone-300 p-2 text-xs sm:col-span-3" />
+                    <textarea rows={2} placeholder="Product description (Urdu)" value={prodDescUr} onChange={(e) => setProdDescUr(e.target.value)} className="border border-stone-300 p-2 text-xs sm:col-span-3" />
                   </div>
                   <div className="flex flex-wrap gap-4 text-xs">
                     <label className="flex items-center gap-1.5"><input type="checkbox" checked={prodFeatured} onChange={(e) => setProdFeatured(e.target.checked)} /> Featured</label>
@@ -689,7 +703,7 @@ export function AdminDashboard({
                     <label className="flex items-center gap-1.5"><input type="checkbox" checked={prodNew} onChange={(e) => setProdNew(e.target.checked)} /> New Arrival</label>
                   </div>
                   <div className="flex gap-2">
-                    <button type="submit" className="bg-[#4A0E17] px-5 py-2 text-xs font-bold uppercase text-white">Save Product</button>
+                    <button type="submit" className="bg-[#7A1C33] px-5 py-2 text-xs font-bold uppercase text-white hover:bg-[#92243F]">Save Product</button>
                     <button type="button" onClick={() => setShowProductForm(false)} className="border border-stone-300 px-5 py-2 text-xs">Cancel</button>
                   </div>
                 </form>
@@ -718,7 +732,7 @@ export function AdminDashboard({
                           {p.stockQty}
                         </td>
                         <td className="py-2.5 text-right space-x-3">
-                          <button type="button" onClick={() => openEditProductForm(p)} className="font-semibold text-[#4A0E17] hover:underline">Edit</button>
+                          <button type="button" onClick={() => openEditProductForm(p)} className="font-semibold text-[#7A1C33] hover:underline">Edit</button>
                           <button
                             type="button"
                             onClick={async () => {
@@ -782,7 +796,7 @@ export function AdminDashboard({
                   <tbody className="divide-y divide-stone-100">
                     {filteredOrders.map((o) => (
                       <tr key={o.id}>
-                        <td className="font-mono-tabular py-3 font-bold text-[#4A0E17]">{o.orderNumber}</td>
+                        <td className="font-mono-tabular py-3 font-bold text-[#7A1C33]">{o.orderNumber}</td>
                         <td className="py-3">{o.customerName}<br /><span className="text-stone-500">{o.customerPhone} · {o.city}</span></td>
                         <td className="py-3">
                           <span className="block font-medium">{o.paymentMethod}</span>
@@ -831,7 +845,7 @@ export function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => setInvoiceOrder(o)}
-                            className="inline-flex items-center gap-1 border border-[#4A0E17] px-2.5 py-1 text-xs font-semibold text-[#4A0E17]"
+                            className="inline-flex items-center gap-1 border border-[#7A1C33] px-2.5 py-1 text-xs font-semibold text-[#7A1C33]"
                           >
                             <Printer className="h-3 w-3" /> Print
                           </button>
@@ -889,6 +903,12 @@ export function AdminDashboard({
               ticketPrice={joylandAdmin.ticketPrice}
               rides={joylandAdmin.rides}
               bookings={joylandAdmin.bookings}
+              cms={cms}
+              onUpdateCms={async (next) => {
+                const res = await api.updateCms(next);
+                onUpdateCmsGlobal(res.cms);
+                onRefreshGlobalData();
+              }}
               onRefresh={() => {
                 onRefreshGlobalData();
                 loadAdminModules();
@@ -910,7 +930,7 @@ export function AdminDashboard({
                     await api.markAllNotificationsRead();
                     loadAdminModules();
                   }}
-                  className="bg-[#4A0E17] px-4 py-2 text-xs font-semibold text-white"
+                  className="bg-[#7A1C33] px-4 py-2 text-xs font-semibold text-white"
                 >
                   Mark All Read
                 </button>
@@ -919,7 +939,7 @@ export function AdminDashboard({
                 {notifications.map((n) => (
                   <div key={n.id} className="flex items-start justify-between gap-4 py-3">
                     <div>
-                      <p className={`text-sm font-bold ${n.isRead ? 'text-stone-700' : 'text-[#4A0E17]'}`}>
+                      <p className={`text-sm font-bold ${n.isRead ? 'text-stone-700' : 'text-[#7A1C33]'}`}>
                         {n.title}
                       </p>
                       <p className="mt-0.5 text-stone-600">{n.message}</p>
@@ -935,7 +955,7 @@ export function AdminDashboard({
                           await api.markNotificationRead(n.id);
                           loadAdminModules();
                         }}
-                        className="shrink-0 border border-[#4A0E17] px-3 py-1 font-semibold text-[#4A0E17]"
+                        className="shrink-0 border border-[#7A1C33] px-3 py-1 font-semibold text-[#7A1C33]"
                       >
                         Mark Read
                       </button>

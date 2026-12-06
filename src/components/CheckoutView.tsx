@@ -93,12 +93,12 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
   if (placedOrder) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <div className="border border-[#C8A24E] bg-white p-8 shadow-lg">
+        <div className="border border-[#B88B38] bg-white p-8 shadow-lg">
           <div className="flex items-center gap-3 text-emerald-700">
             <CheckCircle2 className="h-8 w-8" />
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest">Order Confirmed</p>
-              <h1 className="font-display text-3xl font-bold text-[#111114]">
+              <h1 className="font-display text-3xl font-bold text-[#1F1A17]">
                 Thank you, {placedOrder.customerName}
               </h1>
             </div>
@@ -107,7 +107,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
           <div className="mt-6 grid gap-4 border-y border-stone-200 py-5 sm:grid-cols-3">
             <div>
               <p className="text-xs text-stone-500">Order Number</p>
-              <p className="font-mono-tabular text-lg font-bold text-[#4A0E17]">{placedOrder.orderNumber}</p>
+              <p className="font-mono-tabular text-lg font-bold text-[#7A1C33]">{placedOrder.orderNumber}</p>
             </div>
             <div>
               <p className="text-xs text-stone-500">Payment Method</p>
@@ -115,7 +115,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
             </div>
             <div>
               <p className="text-xs text-stone-500">Total Payable</p>
-              <p className="font-mono-tabular text-lg font-bold text-[#111114]">{formatPKR(placedOrder.totalAmount)}</p>
+              <p className="font-mono-tabular text-lg font-bold text-[#1F1A17]">{formatPKR(placedOrder.totalAmount)}</p>
             </div>
           </div>
 
@@ -132,7 +132,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
             <button
               type="button"
               onClick={() => setShowInvoice(true)}
-              className="inline-flex items-center gap-2 bg-[#4A0E17] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#631420]"
+              className="inline-flex items-center gap-2 bg-[#7A1C33] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]"
             >
               <Printer className="h-4 w-4" />
               {t.printInvoice}
@@ -140,7 +140,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
             <button
               type="button"
               onClick={() => onNavigate('track-order')}
-              className="border border-[#0B0B0E] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#111114] hover:bg-stone-100"
+              className="border border-[#7A1C33] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#7A1C33] hover:bg-[#FBF4F6]"
             >
               {t.navTrack}
             </button>
@@ -161,7 +161,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-4xl font-bold text-[#111114]">{t.checkoutTitle}</h1>
+      <h1 className="font-display text-4xl font-bold text-[#1F1A17]">{t.checkoutTitle}</h1>
 
       {items.length === 0 ? (
         <div className="mt-8 border border-stone-200 bg-white p-10 text-center">
@@ -169,7 +169,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
           <button
             type="button"
             onClick={() => onNavigate('shop-all')}
-            className="mt-4 bg-[#4A0E17] px-5 py-2.5 text-xs font-semibold text-white"
+            className="mt-4 bg-[#7A1C33] px-5 py-2.5 text-xs font-semibold text-white"
           >
             {t.shopNow}
           </button>
@@ -178,7 +178,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
         <form onSubmit={handleSubmit} className="mt-8 grid gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
             <div className="border border-stone-200 bg-white p-6">
-              <h2 className="font-display text-2xl font-bold text-[#111114]">1. Delivery Details</h2>
+              <h2 className="font-display text-2xl font-bold text-[#1F1A17]">1. Delivery Details</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="co-name" className="block text-xs font-semibold text-stone-600">Full Name *</label>
@@ -187,7 +187,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div>
@@ -198,7 +198,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     placeholder="03XX-XXXXXXX"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div>
@@ -208,7 +208,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div>
@@ -218,7 +218,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -228,7 +228,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     required
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div>
@@ -237,7 +237,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     id="co-postal"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
                 <div>
@@ -247,14 +247,14 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Optional instructions"
-                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+                    className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
                   />
                 </div>
               </div>
             </div>
 
             <div className="border border-stone-200 bg-white p-6">
-              <h2 className="font-display text-2xl font-bold text-[#111114]">2. Payment Method</h2>
+              <h2 className="font-display text-2xl font-bold text-[#1F1A17]">2. Payment Method</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {(['Cash on Delivery', 'JazzCash', 'Easypaisa', 'Bank Transfer'] as PaymentMethod[]).map((method) => (
                   <button
@@ -263,11 +263,11 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     onClick={() => setPaymentMethod(method)}
                     className={`border p-4 text-left transition ${
                       paymentMethod === method
-                        ? 'border-[#4A0E17] bg-[#4A0E17]/5 ring-1 ring-[#4A0E17]'
-                        : 'border-stone-300 hover:border-[#C8A24E]'
+                        ? 'border-[#7A1C33] bg-[#7A1C33]/5 ring-1 ring-[#7A1C33]'
+                        : 'border-stone-300 hover:border-[#B88B38]'
                     }`}
                   >
-                    <p className="text-sm font-bold text-[#111114]">{method}</p>
+                    <p className="text-sm font-bold text-[#1F1A17]">{method}</p>
                     <p className="mt-0.5 text-xs text-stone-500">
                       {method === 'Cash on Delivery'
                         ? 'Pay cash upon parcel arrival'
@@ -283,7 +283,7 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
 
           <div className="lg:col-span-5">
             <div className="border border-stone-200 bg-white p-6">
-              <h2 className="font-display text-2xl font-bold text-[#111114]">Order Summary</h2>
+              <h2 className="font-display text-2xl font-bold text-[#1F1A17]">Order Summary</h2>
               <div className="mt-4 divide-y divide-stone-100">
                 {items.map((it, idx) => (
                   <div key={idx} className="flex justify-between py-2.5 text-sm">
@@ -308,22 +308,22 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="Enter code"
-                    className="h-10 flex-1 border border-stone-300 px-3 text-xs uppercase outline-none focus:border-[#4A0E17]"
+                    className="h-10 flex-1 border border-stone-300 px-3 text-xs uppercase outline-none focus:border-[#7A1C33]"
                   />
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
-                    className="h-10 bg-[#0B0B0E] px-4 text-xs font-semibold text-[#DFC070] hover:bg-[#4A0E17] hover:text-white"
+                    className="h-10 bg-[#7A1C33] px-4 text-xs font-semibold text-white hover:bg-[#92243F]"
                   >
                     Apply
                   </button>
                 </div>
-                {couponMessage && <p className="mt-1.5 text-xs text-[#4A0E17]">{couponMessage}</p>}
+                {couponMessage && <p className="mt-1.5 text-xs text-[#7A1C33]">{couponMessage}</p>}
               </div>
 
-              <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 text-sm">
+              <div className="mt-5 space-y-2 border-t border-[#E6DFD3] pt-4 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-stone-600">{t.subtotal}</span>
+                  <span className="text-[#645A52]">{t.subtotal}</span>
                   <span className="font-mono-tabular">{formatPKR(totals.subtotal)}</span>
                 </div>
                 {totals.discountAmount > 0 && (
@@ -333,12 +333,12 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-stone-600">{t.delivery}</span>
+                  <span className="text-[#645A52]">{t.delivery}</span>
                   <span className="font-mono-tabular">
                     {totals.deliveryCharge === 0 ? t.freeShipping : formatPKR(totals.deliveryCharge)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-stone-200 pt-3 text-lg font-bold text-[#4A0E17]">
+                <div className="flex justify-between border-t border-[#E6DFD3] pt-3 text-lg font-bold text-[#7A1C33]">
                   <span>{t.total}</span>
                   <span className="font-mono-tabular">{formatPKR(totals.totalAmount)}</span>
                 </div>
@@ -353,9 +353,9 @@ export function CheckoutView({ items, user, cms, lang, onOrderSuccess, onNavigat
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#631420] disabled:opacity-50"
+                className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#92243F] disabled:opacity-50"
               >
-                <ShieldCheck className="h-4 w-4 text-[#DFC070]" />
+                <ShieldCheck className="h-4 w-4 text-[#F5ECD7]" />
                 {submitting ? 'Processing Order...' : t.placeOrder}
               </button>
             </div>

@@ -10,16 +10,16 @@ interface InvoiceModalProps {
 export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#C8A24E]/40 bg-white p-6 text-[#111114] shadow-2xl md:p-8">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#B88B38]/40 bg-white p-6 text-[#1F1A17] shadow-2xl md:p-8">
         <div className="no-print mb-6 flex items-center justify-between border-b border-stone-200 pb-4">
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#4A0E17]">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#7A1C33]">
             Official Tax & Sales Receipt
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 bg-[#4A0E17] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#631420]"
+              className="inline-flex items-center gap-2 bg-[#7A1C33] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#92243F]"
             >
               <Printer className="h-4 w-4" />
               Print Invoice
@@ -35,15 +35,15 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#4A0E17] pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#7A1C33] pb-5">
           <div className="flex items-start gap-3">
             <img
               src="/assets/aistudio/Mall1_b5aaafad.png"
               alt="Mall of Qadirabad Logo"
-              className="h-14 w-14 shrink-0 rounded-full border border-[#C8A24E]/60 bg-[#0B0B0E] object-contain"
+              className="h-14 w-14 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
             />
             <div>
-              <h2 className="font-display text-3xl font-bold text-[#4A0E17]">Mall of Qadirabad by Riwaj</h2>
+              <h2 className="font-display text-3xl font-bold text-[#7A1C33]">Mall of Qadirabad by Riwaj</h2>
               <p className="text-xs text-stone-600">Fashion Beyond Trends</p>
               <p className="mt-1 text-xs text-stone-600">Main Lari Adda, Qadirabad, Pakistan</p>
               <p className="text-xs text-stone-600">Phone: 0310-6123531 · qadirabadmall@gmail.com</p>
@@ -51,7 +51,7 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
           </div>
           <div className="text-right">
             <p className="text-xs uppercase tracking-wider text-stone-500">Order Invoice</p>
-            <p className="font-mono-tabular text-lg font-bold text-[#111114]">{order.orderNumber}</p>
+            <p className="font-mono-tabular text-lg font-bold text-[#1F1A17]">{order.orderNumber}</p>
             <p className="text-xs text-stone-500">{new Date(order.createdAt).toLocaleString()}</p>
           </div>
         </div>
@@ -75,7 +75,7 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
               Payment Status: <span className="font-semibold">{order.paymentStatus}</span>
             </p>
             <p className="text-sm">
-              Order Status: <span className="font-semibold text-[#4A0E17]">{order.orderStatus}</span>
+              Order Status: <span className="font-semibold text-[#7A1C33]">{order.orderStatus}</span>
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
                 {order.deliveryCharge === 0 ? 'Complimentary' : formatPKR(order.deliveryCharge)}
               </span>
             </div>
-            <div className="flex justify-between border-t border-stone-300 pt-2 text-base font-bold text-[#4A0E17]">
+            <div className="flex justify-between border-t border-stone-300 pt-2 text-base font-bold text-[#7A1C33]">
               <span>Total Amount</span>
               <span className="font-mono-tabular">{formatPKR(order.totalAmount)}</span>
             </div>

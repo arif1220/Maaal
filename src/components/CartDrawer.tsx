@@ -29,10 +29,10 @@ export function CartDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-md flex-col bg-[#FAF8F5] text-[#111114] shadow-2xl">
+      <div className="flex h-full w-full max-w-md flex-col bg-[#FAF8F4] text-[#1F1A17] shadow-2xl">
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-[#4A0E17]" />
+            <ShoppingBag className="h-5 w-5 text-[#7A1C33]" />
             <h2 className="font-display text-2xl font-bold">{t.cartTitle}</h2>
           </div>
           <button
@@ -55,7 +55,7 @@ export function CartDrawer({
                   onClose();
                   onNavigate('shop-all');
                 }}
-                className="mt-4 bg-[#4A0E17] px-5 py-2.5 text-xs font-semibold text-white"
+                className="mt-4 bg-[#7A1C33] px-5 py-2.5 text-xs font-semibold text-white"
               >
                 {t.shopNow}
               </button>
@@ -64,17 +64,17 @@ export function CartDrawer({
             <div className="space-y-4">
               {items.map((item, idx) => (
                 <div key={`${item.productId}-${item.size}-${item.color}`} className="flex gap-3 border border-stone-200 bg-white p-3">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden bg-[#F2EDE4]">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden bg-[#F3EFE7]">
                     <ResilientImage src={item.image} alt={item.name} title={item.name} storeType={item.storeType} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-lg font-semibold text-[#111114]">
+                    <p className="truncate font-display text-lg font-semibold text-[#1F1A17]">
                       {lang === 'ur' && item.nameUr ? item.nameUr : item.name}
                     </p>
                     <p className="font-mono-tabular text-[11px] text-stone-500">
                       {item.size} · {item.color}
                     </p>
-                    <p className="font-mono-tabular mt-1 text-sm font-bold text-[#4A0E17]">
+                    <p className="font-mono-tabular mt-1 text-sm font-bold text-[#7A1C33]">
                       {formatPKR(item.unitPrice * item.quantity)}
                     </p>
                     <div className="mt-2 flex items-center justify-between">
@@ -117,7 +117,7 @@ export function CartDrawer({
           <div className="border-t border-stone-200 bg-white p-6">
             <div className="flex items-center justify-between text-sm">
               <span className="text-stone-600">{t.subtotal}</span>
-              <span className="font-mono-tabular text-lg font-bold text-[#4A0E17]">{formatPKR(subtotal)}</span>
+              <span className="font-mono-tabular text-lg font-bold text-[#7A1C33]">{formatPKR(subtotal)}</span>
             </div>
             <p className="mt-1 text-xs text-stone-500">
               {subtotal >= 5000 ? t.freeShipping : 'Add Rs. ' + (5000 - subtotal).toLocaleString('en-PK') + ' more for free shipping'}
@@ -129,7 +129,7 @@ export function CartDrawer({
                   onClose();
                   onNavigate('cart');
                 }}
-                className="h-11 border border-[#0B0B0E] text-xs font-semibold uppercase tracking-wider text-[#111114] hover:bg-stone-100"
+                className="h-11 border border-[#1F1A17] text-xs font-semibold uppercase tracking-wider text-[#1F1A17] hover:bg-stone-100"
               >
                 View Cart
               </button>
@@ -139,7 +139,7 @@ export function CartDrawer({
                   onClose();
                   onNavigate('checkout');
                 }}
-                className="h-11 bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#631420]"
+                className="h-11 bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]"
               >
                 Checkout
               </button>

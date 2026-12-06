@@ -3,6 +3,7 @@ import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { Language, PageRoute, Product, UserSession } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import { filterAndSortProducts, formatPKR, getEffectivePrice, routeToPath } from '../utils/commerce';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   lang: Language;
@@ -77,32 +78,32 @@ export function Navbar({
   return (
     <div className="no-print sticky top-0 z-40">
       {promoEnabled && promoText && !promoDismissed && (
-        <div className="hidden h-9 items-center justify-between bg-[#0B0B0E] px-6 text-xs text-[#FAF8F5] md:flex">
+        <div className="hidden h-9 items-center justify-between border-b border-[#E6DFD3] bg-[#F3EFE7] px-6 text-xs text-[#7A1C33] md:flex">
           <span className="w-6" aria-hidden="true" />
-          <p className="truncate tracking-wide text-[#DFC070]">{promoText}</p>
+          <p className="truncate font-medium tracking-wide text-[#7A1C33]">{promoText}</p>
           <button
             type="button"
             onClick={() => setPromoDismissed(true)}
             aria-label="Dismiss announcement"
-            className="text-stone-400 hover:text-white"
+            className="text-[#645A52] hover:text-[#1F1A17]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      <header className="border-b border-[#C8A24E]/25 bg-[#FAF8F5]/95 backdrop-blur-md">
+      <header className="border-b border-[#E6DFD3] bg-[#FAF8F4]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: Single-line Wordmark + Official Emblem */}
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="font-display inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-left text-base font-bold tracking-tight text-[#4A0E17] sm:gap-2.5 sm:text-xl lg:text-2xl"
+            className="font-display inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-left text-base font-bold tracking-tight text-[#7A1C33] sm:gap-2.5 sm:text-xl lg:text-2xl"
           >
             <img
               src="/assets/aistudio/Mall1_b5aaafad.png"
               alt="Mall of Qadirabad Logo"
-              className="h-8 w-8 shrink-0 rounded-full border border-[#C8A24E]/50 bg-[#0B0B0E] object-contain sm:h-10 sm:w-10"
+              className="h-8 w-8 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5 sm:h-10 sm:w-10"
             />
             <span>{t.brandName}</span>
           </button>
@@ -121,8 +122,8 @@ export function Navbar({
                   }}
                   className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm font-medium transition-colors ${
                     active
-                      ? 'border-[#4A0E17] text-[#4A0E17]'
-                      : 'border-transparent text-[#2B2724] hover:border-[#C8A24E] hover:text-[#4A0E17]'
+                      ? 'border-[#7A1C33] text-[#7A1C33]'
+                      : 'border-transparent text-[#3D352F] hover:border-[#B88B38] hover:text-[#7A1C33]'
                   }`}
                 >
                   {item.label}
@@ -137,7 +138,7 @@ export function Navbar({
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Open live search"
-              className="flex h-9 w-9 items-center justify-center border border-stone-300/80 text-[#111114] transition hover:border-[#4A0E17] hover:text-[#4A0E17] sm:h-10 sm:w-10"
+              className="flex h-9 w-9 items-center justify-center border border-[#D8CEBE] bg-white text-[#1F1A17] transition hover:border-[#7A1C33] hover:text-[#7A1C33] sm:h-10 sm:w-10"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -145,9 +146,9 @@ export function Navbar({
               type="button"
               onClick={onOpenCart}
               aria-label={`Shopping bag with ${cartCount} items`}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#4A0E17] px-2.5 text-xs font-semibold tracking-wide text-[#FAF8F5] transition hover:bg-[#631420] sm:h-10 sm:gap-2 sm:px-4"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#7A1C33] px-2.5 text-xs font-semibold tracking-wide text-white transition hover:bg-[#92243F] sm:h-10 sm:gap-2 sm:px-4"
             >
-              <ShoppingBag className="h-4 w-4 text-[#DFC070]" />
+              <ShoppingBag className="h-4 w-4 text-[#F5ECD7]" />
               <span className="hidden sm:inline">{lang === 'ur' ? 'بیگ' : 'Bag'}</span>
               <span className="font-mono-tabular">({cartCount})</span>
             </button>
@@ -155,7 +156,7 @@ export function Navbar({
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open all pages and account menu"
-              className="flex h-9 w-9 items-center justify-center border border-stone-300/80 text-[#111114] transition hover:border-[#4A0E17] hover:text-[#4A0E17] sm:h-10 sm:w-10"
+              className="flex h-9 w-9 items-center justify-center border border-[#D8CEBE] bg-white text-[#1F1A17] transition hover:border-[#7A1C33] hover:text-[#7A1C33] sm:h-10 sm:w-10"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -164,7 +165,7 @@ export function Navbar({
 
         {/* Live Search Bar Dropdown */}
         {searchOpen && (
-          <div className="border-t border-[#C8A24E]/25 bg-white px-4 py-4 shadow-lg sm:px-6">
+          <div className="border-t border-[#E6DFD3] bg-white px-4 py-4 shadow-lg sm:px-6">
             <form
               onSubmit={handleSearchSubmit}
               className="mx-auto flex max-w-4xl gap-2"
@@ -184,12 +185,12 @@ export function Navbar({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
-                  className="h-11 w-full border border-stone-300 bg-[#FAF8F5] px-4 text-sm text-[#111114] outline-none focus:border-[#4A0E17]"
+                  className="h-11 w-full border border-[#D8CEBE] bg-[#FAF8F4] px-4 text-sm text-[#1F1A17] outline-none focus:border-[#7A1C33]"
                 />
               </div>
               <button
                 type="submit"
-                className="h-11 shrink-0 whitespace-nowrap bg-[#0B0B0E] px-5 text-xs font-semibold uppercase tracking-wider text-[#DFC070] hover:bg-[#4A0E17] hover:text-white"
+                className="h-11 shrink-0 whitespace-nowrap bg-[#7A1C33] px-5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#92243F]"
               >
                 {lang === 'ur' ? 'تلاش کریں' : 'Search'}
               </button>
@@ -197,14 +198,14 @@ export function Navbar({
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 aria-label="Close search"
-                className="flex h-11 w-11 items-center justify-center border border-stone-300 text-stone-600 hover:bg-stone-100"
+                className="flex h-11 w-11 items-center justify-center border border-[#D8CEBE] text-[#645A52] hover:bg-[#F3EFE7]"
               >
                 <X className="h-4 w-4" />
               </button>
             </form>
 
             {suggestions.length > 0 && (
-              <div className="mx-auto mt-3 max-w-4xl divide-y divide-stone-100 border border-stone-200 bg-[#FAF8F5]">
+              <div className="mx-auto mt-3 max-w-4xl divide-y divide-[#E6DFD3] border border-[#E6DFD3] bg-[#FAF8F4]">
                 {suggestions.map((p) => (
                   <button
                     key={p.id}
@@ -216,12 +217,12 @@ export function Navbar({
                     className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition hover:bg-white"
                   >
                     <div>
-                      <p className="font-medium text-[#111114]">{lang === 'ur' && p.nameUr ? p.nameUr : p.name}</p>
-                      <p className="text-xs text-stone-500">
+                      <p className="font-medium text-[#1F1A17]">{lang === 'ur' && p.nameUr ? p.nameUr : p.name}</p>
+                      <p className="text-xs text-[#645A52]">
                         {p.category} · {p.sku} · {p.articleNumber}
                       </p>
                     </div>
-                    <span className="font-mono-tabular text-sm font-semibold text-[#4A0E17]">
+                    <span className="font-mono-tabular text-sm font-semibold text-[#7A1C33]">
                       {formatPKR(getEffectivePrice(p))}
                     </span>
                   </button>
@@ -232,41 +233,41 @@ export function Navbar({
         )}
       </header>
 
-      {/* Full Navigation, Language & Account Drawer */}
+      {/* Full Navigation, Language & Account Drawer (Light Luxury) */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs">
-          <div className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto bg-[#0B0B0E] p-6 text-[#FAF8F5] shadow-2xl">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#1F1A17]/35 backdrop-blur-xs">
+          <div className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-[#E6DFD3] bg-[#FAF8F4] p-6 text-[#1F1A17] shadow-2xl">
             <div>
-              <div className="flex items-center justify-between border-b border-[#C8A24E]/25 pb-4">
+              <div className="flex items-center justify-between border-b border-[#E6DFD3] pb-4">
                 <div className="flex items-center gap-3">
                   <img
                     src="/assets/aistudio/Mall1_b5aaafad.png"
                     alt="Mall of Qadirabad Logo"
-                    className="h-12 w-12 shrink-0 rounded-full border border-[#C8A24E]/50 bg-[#0B0B0E] object-contain"
+                    className="h-12 w-12 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
                   />
                   <div>
-                    <p className="font-display text-2xl font-bold text-[#DFC070]">{t.brandName}</p>
-                    <p className="text-xs text-stone-400">{t.brandBy} · {t.tagline}</p>
+                    <p className="font-display text-2xl font-bold text-[#7A1C33]">{t.brandName}</p>
+                    <p className="text-xs text-[#645A52]">{t.brandBy} · {t.tagline}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="border border-[#C8A24E]/30 p-2 text-stone-300 hover:text-white"
+                  className="border border-[#D8CEBE] bg-white p-2 text-[#645A52] hover:border-[#7A1C33] hover:text-[#7A1C33]"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border border-[#C8A24E]/25 bg-[#16161B] p-3">
-                <span className="text-xs text-stone-300">
+              <div className="mt-5 flex items-center justify-between border border-[#E6DFD3] bg-[#F3EFE7] p-3">
+                <span className="text-xs font-medium text-[#1F1A17]">
                   {lang === 'ur' ? 'زبان تبدیل کریں' : 'Display Language'}
                 </span>
                 <button
                   type="button"
                   onClick={onToggleLang}
-                  className="bg-[#4A0E17] px-3 py-1.5 text-xs font-semibold text-[#DFC070] hover:bg-[#631420]"
+                  className="bg-[#7A1C33] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#92243F]"
                 >
                   {lang === 'en' ? 'اردو (Urdu)' : 'English'}
                 </button>
@@ -283,8 +284,8 @@ export function Navbar({
                     }}
                     className={`border px-3 py-2.5 text-left text-xs font-medium transition ${
                       currentRoute === item.route
-                        ? 'border-[#C8A24E] bg-[#4A0E17] text-white'
-                        : 'border-white/10 bg-[#16161B] text-stone-200 hover:border-[#C8A24E]/50'
+                        ? 'border-[#7A1C33] bg-[#7A1C33] text-white'
+                        : 'border-[#E6DFD3] bg-white text-[#1F1A17] hover:border-[#B88B38] hover:text-[#7A1C33]'
                     }`}
                   >
                     {item.label}
@@ -293,16 +294,16 @@ export function Navbar({
               </div>
             </div>
 
-            <div className="mt-8 space-y-3 border-t border-[#C8A24E]/25 pt-5">
+            <div className="mt-8 space-y-3 border-t border-[#E6DFD3] pt-5">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onNavigate(user ? (user.accountType === 'staff' ? 'admin' : 'account') : 'login');
                 }}
-                className="flex w-full items-center justify-center gap-2 bg-[#C8A24E] py-3 text-xs font-bold uppercase tracking-wider text-[#0B0B0E] hover:bg-[#DFC070]"
+                className="flex w-full items-center justify-center gap-2 bg-[#7A1C33] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]"
               >
-                <User className="h-4 w-4" />
+                <User className="h-4 w-4 text-[#F5ECD7]" />
                 {user
                   ? user.accountType === 'staff'
                     ? `${t.adminPortal} (${user.name})`
@@ -316,12 +317,18 @@ export function Navbar({
                   setMenuOpen(false);
                   onNavigate('admin');
                 }}
-                className="w-full border border-[#C8A24E]/40 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#DFC070] hover:bg-[#4A0E17]/60"
+                className="w-full border border-[#D8CEBE] bg-white py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1F1A17] hover:border-[#7A1C33] hover:text-[#7A1C33]"
               >
                 {t.adminPortal} & Staff Access
               </button>
 
-              <p className="pt-2 text-center text-xs text-stone-500">
+              <PWAInstallButton
+                variant="drawer"
+                lang={lang}
+                onActionComplete={() => setMenuOpen(false)}
+              />
+
+              <p className="pt-2 text-center text-xs text-[#645A52]">
                 Main Lari Adda, Qadirabad · 0310-6123531
               </p>
             </div>

@@ -41,10 +41,10 @@ export function TrackOrderView({ lang }: TrackOrderViewProps) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div className="border border-stone-200 bg-white p-8 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A0E17]">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
           Live Fulfillment Tracker
         </p>
-        <h1 className="font-display mt-2 text-4xl font-bold text-[#111114]">{t.trackOrderTitle}</h1>
+        <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17]">{t.trackOrderTitle}</h1>
         <p className="mt-2 text-sm text-stone-600">
           Enter your Mall of Qadirabad order number (e.g. MQ-20261127-1042) and phone number (e.g. 0300-4455667).
         </p>
@@ -58,7 +58,7 @@ export function TrackOrderView({ lang }: TrackOrderViewProps) {
               placeholder="MQ-YYYYMMDD-XXXX"
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
-              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm uppercase outline-none focus:border-[#4A0E17]"
+              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm uppercase outline-none focus:border-[#7A1C33]"
             />
           </div>
           <div>
@@ -69,16 +69,16 @@ export function TrackOrderView({ lang }: TrackOrderViewProps) {
               placeholder="03XX-XXXXXXX"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#4A0E17]"
+              className="mt-1 h-11 w-full border border-stone-300 px-3 text-sm outline-none focus:border-[#7A1C33]"
             />
           </div>
           <div className="flex items-end">
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#4A0E17] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#631420]"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#7A1C33] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#92243F]"
             >
-              <PackageSearch className="h-4 w-4 text-[#DFC070]" />
+              <PackageSearch className="h-4 w-4 text-[#F5ECD7]" />
               {loading ? 'Checking...' : 'Track Order'}
             </button>
           </div>
@@ -94,7 +94,7 @@ export function TrackOrderView({ lang }: TrackOrderViewProps) {
           <div className="mt-8 border-t border-stone-200 pt-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="font-mono-tabular text-lg font-bold text-[#4A0E17]">{order.orderNumber}</p>
+                <p className="font-mono-tabular text-lg font-bold text-[#7A1C33]">{order.orderNumber}</p>
                 <p className="text-xs text-stone-600">
                   {order.customerName} · {order.city} · {order.paymentMethod} ({order.paymentStatus})
                 </p>
@@ -104,7 +104,7 @@ export function TrackOrderView({ lang }: TrackOrderViewProps) {
                 <button
                   type="button"
                   onClick={() => setShowInvoice(true)}
-                  className="inline-flex items-center gap-1.5 border border-[#4A0E17] px-3 py-1.5 text-xs font-semibold text-[#4A0E17] hover:bg-[#4A0E17] hover:text-white"
+                  className="inline-flex items-center gap-1.5 border border-[#7A1C33] px-3 py-1.5 text-xs font-semibold text-[#7A1C33] hover:bg-[#7A1C33] hover:text-white"
                 >
                   <Printer className="h-3.5 w-3.5" /> Invoice
                 </button>
@@ -123,10 +123,10 @@ export function TrackOrderView({ lang }: TrackOrderViewProps) {
                     <div key={step} className="text-center">
                       <div
                         className={`mx-auto h-2 w-full ${
-                          done ? 'bg-[#4A0E17]' : 'bg-stone-200'
+                          done ? 'bg-[#7A1C33]' : 'bg-stone-200'
                         }`}
                       />
-                      <p className={`mt-2 text-[11px] font-semibold ${done ? 'text-[#4A0E17]' : 'text-stone-400'}`}>
+                      <p className={`mt-2 text-[11px] font-semibold ${done ? 'text-[#7A1C33]' : 'text-stone-400'}`}>
                         {step}
                       </p>
                     </div>

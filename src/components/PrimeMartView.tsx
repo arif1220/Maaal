@@ -46,24 +46,24 @@ export function PrimeMartView({
 
   return (
     <div>
-      <section className="bg-[#111114] text-[#FAF8F5]">
+      <section className="border-b border-[#E6DFD3] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F3EFE7] text-[#1F1A17]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-12 sm:px-6 lg:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFC070]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
               Ground Floor Supermarket · Mall of Qadirabad
             </p>
-            <h1 className="font-display mt-2 text-4xl font-bold sm:text-5xl">
+            <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17] sm:text-5xl">
               {lang === 'ur' ? 'پرائم مارٹ — روزمرہ ضروریات' : 'Prime Mart Daily Essentials'}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm text-stone-300">
+            <p className="mt-3 max-w-2xl text-sm text-[#645A52]">
               Same-day Qadirabad delivery on aged basmati grains, cold-pressed cooking oils, artisanal teas, and household care bundles.
             </p>
           </div>
-          <div className="flex items-center gap-3 border border-[#C8A24E]/40 bg-[#1B1B21] px-5 py-4">
-            <ShoppingBag className="h-6 w-6 text-[#DFC070]" />
+          <div className="flex items-center gap-3 border border-[#D8CEBE] bg-white px-5 py-4 shadow-xs">
+            <ShoppingBag className="h-6 w-6 text-[#7A1C33]" />
             <div>
-              <p className="text-xs text-stone-400">Use Coupon Code</p>
-              <p className="font-mono-tabular text-sm font-bold text-[#DFC070]">PRIME300</p>
+              <p className="text-xs text-[#645A52]">Use Coupon Code</p>
+              <p className="font-mono-tabular text-sm font-bold text-[#7A1C33]">PRIME300</p>
             </div>
           </div>
         </div>
@@ -79,8 +79,8 @@ export function PrimeMartView({
                 onClick={() => setCategory(cat)}
                 className={`px-3.5 py-2 text-xs font-semibold transition ${
                   category === cat
-                    ? 'bg-[#4A0E17] text-white'
-                    : 'border border-stone-300 bg-white text-[#111114] hover:border-[#4A0E17]'
+                    ? 'bg-[#7A1C33] text-white'
+                    : 'border border-[#D8CEBE] bg-white text-[#1F1A17] hover:border-[#7A1C33]'
                 }`}
               >
                 {cat}
@@ -96,7 +96,7 @@ export function PrimeMartView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search rice, oil, tea, SKU..."
-              className="h-10 w-full border border-stone-300 bg-white pr-3 pl-9 text-xs outline-none focus:border-[#4A0E17]"
+              className="h-10 w-full border border-stone-300 bg-white pr-3 pl-9 text-xs outline-none focus:border-[#7A1C33]"
             />
           </div>
         </div>
