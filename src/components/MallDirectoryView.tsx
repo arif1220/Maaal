@@ -34,10 +34,10 @@ export function MallDirectoryView({ shops, lang }: MallDirectoryViewProps) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="border-b border-[#E6DFD3] pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+        <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
           Main Lari Adda, Qadirabad
         </p>
-        <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17]">
+        <h1 className="font-display mt-2 text-4xl font-semibold text-[#1F1A17]">
           {lang === 'ur' ? 'مال ڈائریکٹری اور فلور گائیڈ' : 'Mall Directory & 3D Floor Guide'}
         </h1>
       </div>

@@ -70,10 +70,10 @@ export function ProductCard({
         {/* Clean Unboxed Metadata */}
         <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#645A52]">
+            <p className="font-royal text-[10px] font-semibold uppercase tracking-[0.14em] text-[#645A52]">
               {product.brand} · {product.category}
             </p>
-            <h3 className="font-display mt-1 text-xl font-semibold leading-snug text-[#1F1A17]">
+            <h3 className="font-display mt-1.5 text-[1.125rem] font-semibold leading-snug text-[#1F1A17]">
               <button
                 type="button"
                 onClick={() => onSelect(product)}

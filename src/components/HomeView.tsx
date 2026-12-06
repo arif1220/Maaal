@@ -174,10 +174,10 @@ export function HomeView({
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6DFD3] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+            <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
               Riwaj Atelier · Seasonal Selection
             </p>
-            <h2 className="font-display mt-1 text-3xl font-bold text-[#1F1A17] sm:text-4xl">
+            <h2 className="font-display mt-1 text-3xl font-semibold text-[#1F1A17] sm:text-4xl">
               {lang === 'ur' ? 'نمایاں فیشن کلیکشن' : 'Featured Luxury Editions'}
             </h2>
           </div>
@@ -312,10 +312,10 @@ export function HomeView({
             <div className="lg:col-span-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+                  <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
                     Mall Destinations
                   </p>
-                  <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+                  <h2 className="font-display text-2xl font-semibold text-[#1F1A17] sm:text-3xl">
                     {lang === 'ur' ? 'مال آف قادر آباد کے حصے' : 'Explore Our Signature Wings'}
                   </h2>
                 </div>
@@ -382,10 +382,10 @@ export function HomeView({
                         </div>
                         <div className="flex flex-col justify-between p-6 sm:col-span-6 sm:p-8">
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B88B38]">
+                            <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B88B38]">
                               Featured Wing
                             </p>
-                            <h3 className="font-display mt-2 text-2xl font-bold text-[#1F1A17] sm:text-3xl">
+                            <h3 className="font-display mt-2 text-2xl font-semibold text-[#1F1A17] sm:text-3xl">
                               {activeDestSlide.title}
                             </h3>
                             <p className="mt-3 text-xs leading-relaxed text-[#645A52] sm:text-sm">
@@ -429,14 +429,14 @@ export function HomeView({
             {/* Client Testimonials & Offers */}
             <div className="flex flex-col justify-between border border-[#D8CEBE] bg-white p-6 lg:col-span-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+                <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
                   Patron Voices
                 </p>
                 <div className="mt-4 divide-y divide-[#E6DFD3]">
                   {cms.testimonials.slice(0, 2).map((tm) => (
                     <blockquote key={tm.id} className="py-4 first:pt-0 last:pb-0">
-                      <p className="text-xs leading-relaxed text-[#4A423C]">“{tm.quote}”</p>
-                      <footer className="mt-2 text-xs font-semibold text-[#1F1A17]">
+                      <p className="font-editorial-italic text-[15px] leading-relaxed text-[#2F2824]">“{tm.quote}”</p>
+                      <footer className="mt-2.5 text-xs font-semibold text-[#1F1A17]">
                         {tm.name} · <span className="font-normal text-[#645A52]">{tm.role}, {tm.city}</span>
                       </footer>
                     </blockquote>

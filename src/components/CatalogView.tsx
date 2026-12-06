@@ -135,11 +135,11 @@ export function CatalogView({
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header & Quick Category Tabs */}
       <div className="border-b border-[#E4E2DC] pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+        <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
           Mall of Qadirabad Curated Catalogue
         </p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-4xl font-bold text-[#1F1A17]">{routeDefaults.title}</h1>
+          <h1 className="font-display text-4xl font-semibold text-[#1F1A17]">{routeDefaults.title}</h1>
           <p className="font-mono-tabular text-xs text-stone-500">
             Showing {results.length} of {fashionScope.length} items
           </p>

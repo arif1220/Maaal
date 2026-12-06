@@ -117,22 +117,36 @@ export function Hero3DStage({ cms, lang, onNavigate }: Hero3DStageProps) {
       <div className="relative mx-auto grid max-w-7xl items-stretch gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-14">
         {/* Left Editorial Column */}
         <div className="flex flex-col justify-center lg:col-span-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
+          <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7A1C33]">
             {t.brandBy} · Main Lari Adda, Qadirabad
           </p>
-          <h1 className="font-display mt-3 text-4xl font-bold leading-[1.08] text-[#1F1A17] sm:text-5xl lg:text-[3.5rem]">
-            {lang === 'ur' ? cms.heroTitleUr : cms.heroTitle}
+          <h1 className="font-display mt-3 text-4xl font-semibold leading-[1.06] text-[#1F1A17] sm:text-5xl lg:text-[3.65rem]">
+            {(() => {
+              const titleText = lang === 'ur' ? cms.heroTitleUr : cms.heroTitle;
+              const match = lang !== 'ur' ? /^(.*?)\s+(by\s+riwaj)$/i.exec(titleText) : null;
+              if (match) {
+                return (
+                  <>
+                    <span>{match[1]}</span>
+                    <span className="font-editorial-italic mt-1 block font-medium text-[#7A1C33]">
+                      {match[2]}
+                    </span>
+                  </>
+                );
+              }
+              return titleText;
+            })()}
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-[#645A52]">
             {lang === 'ur' ? cms.heroSubtitleUr : cms.heroSubtitle}
           </p>
 
           {/* Primary Single Dominant CTA + Secondary Route + App Install */}
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => onNavigate('shop-all')}
-              className="inline-flex h-12 shrink-0 items-center gap-2 whitespace-nowrap bg-[#7A1C33] px-7 text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_-8px_rgba(122,28,51,0.35)] transition hover:bg-[#92243F]"
+              className="inline-flex h-12 shrink-0 items-center gap-2 whitespace-nowrap bg-[#7A1C33] px-6 text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_-8px_rgba(122,28,51,0.35)] transition hover:bg-[#92243F]"
             >
               <span>{t.shopNow}</span>
               <ArrowRight className="h-4 w-4 text-[#F5ECD7]" />
@@ -140,7 +154,7 @@ export function Hero3DStage({ cms, lang, onNavigate }: Hero3DStageProps) {
             <button
               type="button"
               onClick={() => onNavigate('joyland')}
-              className="inline-flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border border-[#D8CEBE] bg-white px-5 text-sm font-semibold text-[#1F1A17] transition hover:border-[#7A1C33] hover:text-[#7A1C33]"
+              className="inline-flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border border-[#D8CEBE] bg-white px-4 text-sm font-semibold text-[#1F1A17] transition hover:border-[#7A1C33] hover:text-[#7A1C33]"
             >
               <Sparkles className="h-4 w-4 text-[#B88B38]" />
               <span>{t.visitJoyland}</span>
@@ -188,7 +202,7 @@ export function Hero3DStage({ cms, lang, onNavigate }: Hero3DStageProps) {
             <div className="luxury-light-3d-shadow flex h-full min-h-[430px] flex-col overflow-hidden border border-[#D8CEBE] bg-white lg:min-h-[480px]">
               {/* Dedicated Light Stage Bar for 4-Way Directional Controls (Unobstructed Artwork) */}
               <div className="flex items-center justify-between gap-2 border-b border-[#E6DFD3] bg-[#FAF8F4] px-3.5 py-2 sm:px-4">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A1C33]">
+                <span className="font-royal text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A1C33]">
                   {activeWing === 'couture' ? '1st Floor · Couture' : activeWing === 'primemart' ? 'Ground Floor · Mart' : '3rd Floor · Joyland'}
                 </span>
                 <div className="flex items-center gap-1">
@@ -260,8 +274,8 @@ export function Hero3DStage({ cms, lang, onNavigate }: Hero3DStageProps) {
                   className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-3 border border-[#D8CEBE] bg-white/95 p-3.5 shadow-md backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:p-4"
                 >
                   <div>
-                    <p className="text-xs font-semibold text-[#7A1C33]">{wingMeta[activeWing].subtitle}</p>
-                    <h2 className="font-display mt-0.5 text-2xl font-bold text-[#1F1A17]">
+                    <p className="font-editorial-italic text-[13px] font-medium text-[#7A1C33]">{wingMeta[activeWing].subtitle}</p>
+                    <h2 className="font-display mt-0.5 text-2xl font-semibold text-[#1F1A17]">
                       {wingMeta[activeWing].title}
                     </h2>
                     <div className="mt-2 flex items-center gap-1.5" role="tablist" aria-label="Hero showcase slides">
@@ -299,22 +313,22 @@ export function Hero3DStage({ cms, lang, onNavigate }: Hero3DStageProps) {
       <div className="border-t border-[#E6DFD3] bg-[#F3EFE7]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-[#E6DFD3] px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div className="py-4 pr-4">
-            <p className="text-xs text-[#645A52]">Flagship House</p>
-            <p className="mt-0.5 text-sm font-semibold text-[#1F1A17]">Riwaj Couture & Menswear</p>
+            <p className="font-royal text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A1C33]">Flagship House</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#1F1A17]">Riwaj Couture & Menswear</p>
           </div>
           <div className="px-4 py-4">
-            <p className="text-xs text-[#645A52]">Daily Supermarket</p>
-            <p className="mt-0.5 text-sm font-semibold text-[#1F1A17]">Prime Mart Grocery</p>
+            <p className="font-royal text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A1C33]">Daily Supermarket</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#1F1A17]">Prime Mart Grocery</p>
           </div>
           <div className="px-4 py-4">
-            <p className="text-xs text-[#645A52]">Family Amusement</p>
-            <p className="font-mono-tabular mt-0.5 text-sm font-semibold text-[#7A1C33]">
+            <p className="font-royal text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A1C33]">Family Amusement</p>
+            <p className="font-mono-tabular mt-1 text-sm font-semibold text-[#7A1C33]">
               Joyland from Rs. {cms.joylandTicketPrice}
             </p>
           </div>
           <div className="py-4 pl-4">
-            <p className="text-xs text-[#645A52]">Nationwide Payments</p>
-            <p className="mt-0.5 text-sm font-semibold text-[#1F1A17]">COD · JazzCash · Easypaisa</p>
+            <p className="font-royal text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A1C33]">Nationwide Payments</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#1F1A17]">COD · JazzCash · Easypaisa</p>
           </div>
         </div>
       </div>

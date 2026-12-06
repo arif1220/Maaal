@@ -349,10 +349,10 @@ export function AdminDashboard({
               className="h-12 w-12 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
+              <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
                 Mall of Qadirabad by Riwaj
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold text-[#1F1A17]">
+              <h1 className="font-display mt-1 text-3xl font-semibold text-[#1F1A17]">
                 {showClaimForm ? 'Initial Admin Account Setup' : 'Staff & Admin Portal'}
               </h1>
             </div>
@@ -467,7 +467,7 @@ export function AdminDashboard({
               className="h-10 w-10 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
             />
             <div className="min-w-0">
-              <p className="font-display truncate text-xl font-bold text-[#7A1C33]">Mall of Qadirabad</p>
+              <p className="font-royal truncate text-base font-bold tracking-[0.06em] text-[#7A1C33]">Mall of Qadirabad</p>
               <p className="mt-0.5 truncate text-xs text-[#645A52]">
                 {user.name} · <span className="uppercase">{user.role?.replace('_', ' ')}</span>
               </p>
@@ -508,8 +508,8 @@ export function AdminDashboard({
           {/* Top Bar with Notification Bell */}
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-stone-300 pb-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#7A1C33]">Management Console</p>
-              <h1 className="font-display text-3xl font-bold capitalize">
+              <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">Management Console</p>
+              <h1 className="font-display text-3xl font-semibold capitalize">
                 {visibleNav.find((n) => n.id === activeTab)?.label ?? 'Dashboard'}
               </h1>
             </div>

@@ -13,10 +13,10 @@ export function AboutUsView({ cms, lang }: { cms: CmsContent; lang: Language }) 
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+          <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
             {t.brandBy} · {t.tagline}
           </p>
-          <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17] sm:text-5xl">
+          <h1 className="font-display mt-2 text-4xl font-semibold text-[#1F1A17] sm:text-5xl">
             {t.aboutTitle}
           </h1>
           <p className="mt-5 text-base leading-relaxed text-stone-700">{cms.aboutStory}</p>
@@ -71,8 +71,8 @@ export function ContactUsView({ cms, lang }: { cms: CmsContent; lang: Language }
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">Concierge Desk</p>
-          <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17]">{t.contactTitle}</h1>
+          <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">Concierge Desk</p>
+          <h1 className="font-display mt-2 text-4xl font-semibold text-[#1F1A17]">{t.contactTitle}</h1>
           <p className="mt-3 text-sm text-stone-600">
             Reach our Qadirabad Mall management team for couture appointments, Prime Mart bulk orders, Joyland group events, or shop leasing.
           </p>
@@ -220,8 +220,8 @@ export function Footer({ cms, lang, onNavigate }: { cms: CmsContent; lang: Langu
               className="h-12 w-12 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
             />
             <div>
-              <p className="font-display text-2xl font-bold text-[#7A1C33]">{t.brandName}</p>
-              <p className="mt-0.5 text-xs text-[#645A52]">{t.brandBy} · {t.tagline}</p>
+              <p className="font-royal text-lg font-bold tracking-[0.06em] text-[#7A1C33]">{t.brandName}</p>
+              <p className="font-editorial-italic mt-0.5 text-xs text-[#645A52]">{t.brandBy} · {t.tagline}</p>
             </div>
           </div>
           <p className="mt-4 text-xs leading-relaxed text-[#645A52]">
@@ -235,7 +235,7 @@ export function Footer({ cms, lang, onNavigate }: { cms: CmsContent; lang: Langu
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#7A1C33]">Collections</p>
+          <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A1C33]">Collections</p>
           <ul className="mt-3 space-y-2 text-xs text-[#4A423C]">
             <li>{navAnchor('mens', t.mensWear)}</li>
             <li>{navAnchor('womens', t.womensWear)}</li>
@@ -246,7 +246,7 @@ export function Footer({ cms, lang, onNavigate }: { cms: CmsContent; lang: Langu
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#7A1C33]">Mall Destinations</p>
+          <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A1C33]">Mall Destinations</p>
           <ul className="mt-3 space-y-2 text-xs text-[#4A423C]">
             <li>{navAnchor('prime-mart', t.navPrimeMart)}</li>
             <li>{navAnchor('joyland', t.navJoyland)}</li>
@@ -257,7 +257,7 @@ export function Footer({ cms, lang, onNavigate }: { cms: CmsContent; lang: Langu
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#7A1C33]">Client Care & Policies</p>
+          <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A1C33]">Client Care & Policies</p>
           <ul className="mt-3 space-y-2 text-xs text-[#4A423C]">
             <li>{navAnchor('about', t.aboutTitle)}</li>
             <li>{navAnchor('contact', t.contactTitle)}</li>

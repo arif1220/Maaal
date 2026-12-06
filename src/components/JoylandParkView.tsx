@@ -75,10 +75,10 @@ export function JoylandParkView({
       <section className="border-b border-[#E6DFD3] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F3EFE7] text-[#1F1A17]">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C33]">
+            <p className="font-royal text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A1C33]">
               3rd Floor · Mall of Qadirabad Family Wing
             </p>
-            <h1 className="font-display mt-2 text-4xl font-bold text-[#1F1A17] sm:text-5xl">
+            <h1 className="font-display mt-2 text-4xl font-semibold text-[#1F1A17] sm:text-5xl">
               {lang === 'ur' ? 'جوائے لینڈ انڈور فیملی پارک' : 'Joyland Indoor Family Park'}
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-[#645A52]">

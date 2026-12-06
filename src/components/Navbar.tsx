@@ -94,11 +94,11 @@ export function Navbar({
 
       <header className="border-b border-[#E6DFD3] bg-[#FAF8F4]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
-          {/* Zone 1: Single-line Wordmark + Official Emblem */}
+          {/* Zone 1: Single-line Royal Wordmark + Official Emblem */}
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="font-display inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-left text-base font-bold tracking-tight text-[#7A1C33] sm:gap-2.5 sm:text-xl lg:text-2xl"
+            className="font-royal inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-left text-sm font-semibold uppercase tracking-[0.06em] text-[#7A1C33] sm:gap-2.5 sm:text-base lg:text-lg"
           >
             <img
               src="/assets/aistudio/Mall1_b5aaafad.png"
@@ -120,7 +120,7 @@ export function Navbar({
                     e.preventDefault();
                     onNavigate(item.route);
                   }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-[13px] font-medium uppercase tracking-[0.07em] transition-colors ${
                     active
                       ? 'border-[#7A1C33] text-[#7A1C33]'
                       : 'border-transparent text-[#3D352F] hover:border-[#B88B38] hover:text-[#7A1C33]'
@@ -246,8 +246,8 @@ export function Navbar({
                     className="h-12 w-12 shrink-0 rounded-full border border-[#D8CEBE] bg-white object-contain p-0.5"
                   />
                   <div>
-                    <p className="font-display text-2xl font-bold text-[#7A1C33]">{t.brandName}</p>
-                    <p className="text-xs text-[#645A52]">{t.brandBy} · {t.tagline}</p>
+                    <p className="font-royal text-lg font-bold tracking-[0.06em] text-[#7A1C33]">{t.brandName}</p>
+                    <p className="font-editorial-italic text-xs text-[#645A52]">{t.brandBy} · {t.tagline}</p>
                   </div>
                 </div>
                 <button

@@ -19,6 +19,7 @@
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--mq-ivory);
     color: var(--mq-ink);
+    letter-spacing: 0.005em;
     overflow-x: hidden;
   }
 
@@ -29,8 +30,33 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.015em;
+    font-feature-settings: "liga" 1, "kern" 1;
     text-wrap: balance;
+  }
+
+  .font-royal {
+    font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+    letter-spacing: 0.07em;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+
+  .font-editorial-italic {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] .font-display,
+  [dir="rtl"] .font-royal,
+  [dir="rtl"] .font-editorial-italic {
+    font-family: 'Noto Nastaliq Urdu', 'Playfair Display', Georgia, serif;
+    font-style: normal;
+    letter-spacing: 0;
   }
 
   .font-mono-tabular {
