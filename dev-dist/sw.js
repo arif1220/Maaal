@@ -73,7 +73,7 @@ define(['./workbox-9e01aae0'], (function (workbox) { 'use strict';
 	workbox.clientsClaim();
 	workbox.registerRoute(({
 	  url
-	}) => url.pathname.startsWith("/assets/") || url.pathname.startsWith("/uploads/"), new workbox.CacheFirst({
+	}) => url.pathname.startsWith("/assets/") || url.pathname.startsWith("/src/assets/") || url.pathname.startsWith("/uploads/"), new workbox.CacheFirst({
 	  "cacheName": "mq-media-cache",
 	  plugins: [new workbox.ExpirationPlugin({
 	    maxEntries: 120,

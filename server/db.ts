@@ -8,43 +8,107 @@ const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const APP_ROOT =
   path.basename(MODULE_DIR) === 'server' ? path.resolve(MODULE_DIR, '..') : path.resolve(MODULE_DIR);
 
-function resolveDatabasePath(): string {
+function resolveDatabaseCandidates(): string[] {
+  const candidates: string[] = [];
   const explicitPath = process.env.SQLITE_PATH?.trim();
   if (explicitPath) {
-    const dir = path.dirname(path.resolve(explicitPath));
-    fs.mkdirSync(dir, { recursive: true });
-    return path.resolve(explicitPath);
+    candidates.push(path.resolve(explicitPath));
+  }
+  candidates.push(
+    path.resolve(APP_ROOT, 'data', 'mall_qadirabad.db'),
+    path.resolve(process.cwd(), 'data', 'mall_qadirabad.db'),
+    path.join(os.tmpdir(), 'mall-qadirabad-data', 'mall_qadirabad.db'),
+  );
+  return Array.from(new Set(candidates));
+}
+
+function openResilientDatabase(): { dbPath: string; dbInstance: DatabaseSync } {
+  let lastError: unknown = null;
+  for (const candidate of resolveDatabaseCandidates()) {
+    try {
+      const dir = path.dirname(candidate);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.accessSync(dir, fs.constants.W_OK);
+      const instance = new DatabaseSync(candidate);
+      try {
+        instance.exec('PRAGMA busy_timeout = 5000;');
+      } catch {
+        // Ignore if unsupported
+      }
+      try {
+        instance.exec('PRAGMA journal_mode = WAL;');
+      } catch {
+        try {
+          instance.exec('PRAGMA journal_mode = DELETE;');
+        } catch {
+          // Proceed with SQLite default journal mode when shared FS locks WAL/DELETE pragma
+        }
+      }
+      try {
+        instance.exec('PRAGMA synchronous = NORMAL;');
+      } catch {
+        // Non-fatal
+      }
+      instance.exec('SELECT 1;');
+      return { dbPath: candidate, dbInstance: instance };
+    } catch (err) {
+      lastError = err;
+    }
   }
 
-  const candidates = [
-    path.resolve(APP_ROOT, 'data'),
-    path.resolve(process.cwd(), 'data'),
-    path.join(os.tmpdir(), 'mall-qadirabad-data'),
-  ];
+  console.error('[db] All disk SQLite paths failed, falling back to in-memory SQLite:', lastError);
+  return { dbPath: ':memory:', dbInstance: new DatabaseSync(':memory:') };
+}
 
+function resolveWritableUploadDir(dbPath: string): string {
+  const candidates = [
+    ...(dbPath !== ':memory:' ? [path.join(path.dirname(dbPath), 'uploads')] : []),
+    path.resolve(APP_ROOT, 'data', 'uploads'),
+    path.resolve(process.cwd(), 'data', 'uploads'),
+    path.join(os.tmpdir(), 'mall-qadirabad-uploads'),
+  ];
   for (const dir of candidates) {
     try {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
       fs.accessSync(dir, fs.constants.W_OK);
-      return path.join(dir, 'mall_qadirabad.db');
+      return dir;
     } catch {
-      // Try next writable candidate
+      // Try next upload directory candidate
     }
   }
-  return path.join(os.tmpdir(), 'mall_qadirabad.db');
+  return os.tmpdir();
 }
 
-export const DB_PATH = resolveDatabasePath();
-export const UPLOAD_DIR = path.join(path.dirname(DB_PATH), 'uploads');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-export const db = new DatabaseSync(DB_PATH);
+const opened = openResilientDatabase();
+export const DB_PATH = opened.dbPath;
+export const UPLOAD_DIR = resolveWritableUploadDir(DB_PATH);
+export const db = opened.dbInstance;
 
-db.exec('PRAGMA journal_mode = WAL;');
-db.exec('PRAGMA foreign_keys = ON;');
+try {
+  db.exec('PRAGMA foreign_keys = ON;');
+} catch {
+  // Non-fatal
+}
 
-db.exec(`
+function execSchemaWithRetry(sql: string, attempts = 3): void {
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      db.exec(sql);
+      return;
+    } catch (err) {
+      if (i === attempts - 1) {
+        console.error('[db] Schema initialization warning:', err);
+        return;
+      }
+    }
+  }
+}
+
+execSchemaWithRetry(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,

@@ -56,11 +56,14 @@ export default defineConfig(() => {
         workbox: {
           navigateFallback: null,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+          globIgnores: ['assets/aistudio/**', 'src/assets/**', 'uploads/**'],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           runtimeCaching: [
             {
               urlPattern: ({url}) =>
-                url.pathname.startsWith('/assets/') || url.pathname.startsWith('/uploads/'),
+                url.pathname.startsWith('/assets/') ||
+                url.pathname.startsWith('/src/assets/') ||
+                url.pathname.startsWith('/uploads/'),
               handler: 'CacheFirst',
               options: {
                 cacheName: 'mq-media-cache',

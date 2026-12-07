@@ -36,9 +36,33 @@ import {
   resolveBaseOrigin,
   type AgentSiteContext,
 } from './server/agentReady';
+import { resolveDistDirectory, resolveListenTarget, resolveServerMode } from './server/runtime';
 import type { CmsContent, Coupon, JoylandRide, MallShop, OrderStatus, PaymentMethod, PaymentStatus, PermissionKey, Product, StaffRole } from './src/types';
 
-seedDatabase();
+process.on('uncaughtException', (err) => {
+  console.error('[server] Uncaught exception:', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[server] Unhandled rejection:', reason);
+});
+
+function initializeDatabaseSafely(): void {
+  const maxAttempts = 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      seedDatabase();
+      return;
+    } catch (err) {
+      if (attempt === maxAttempts) {
+        console.error('[server] Database seed warning after retries:', err);
+        return;
+      }
+    }
+  }
+}
+
+initializeDatabaseSafely();
 
 const app = express();
 app.set('trust proxy', 1);
@@ -2173,18 +2197,27 @@ function resolveAppRoot(): string {
   if (fs.existsSync(path.join(currentDir, 'package.json'))) {
     return currentDir;
   }
-  return process.cwd();
+  if (fs.existsSync(path.join(process.cwd(), 'package.json'))) {
+    return process.cwd();
+  }
+  return currentDir;
 }
 
 async function startServer() {
   const appRoot = resolveAppRoot();
   const currentFile = fileURLToPath(import.meta.url);
-  const distDir = fs.existsSync(path.join(appRoot, 'dist', 'index.html'))
-    ? path.join(appRoot, 'dist')
-    : path.resolve('dist');
-  const isProd =
-    (process.env.NODE_ENV === 'production' || currentFile.endsWith('server.js')) &&
-    fs.existsSync(path.join(distDir, 'index.html'));
+  const currentDir = path.dirname(currentFile);
+  const { distDir, hasDistIndex } = resolveDistDirectory([
+    path.join(currentDir, 'dist'),
+    path.join(appRoot, 'dist'),
+    path.resolve(process.cwd(), 'dist'),
+    path.resolve('dist'),
+  ]);
+  const isProd = resolveServerMode({
+    currentFile,
+    nodeEnv: process.env.NODE_ENV,
+    hasDistIndex,
+  });
 
   const serveAgentReadyPage = async (
     req: Request,
@@ -2230,20 +2263,49 @@ async function startServer() {
 
     const template = await getTemplate();
     const html = injectAgentReadyHtml(template, req.path, ctx);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).type('text/html; charset=utf-8').send(html);
   };
 
   if (isProd) {
-    app.use(express.static(distDir, { index: false }));
-    app.get('*', async (req, res, next) => {
-      try {
-        await serveAgentReadyPage(req, res, async () =>
-          fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8'),
-        );
-      } catch (err) {
-        next(err);
-      }
-    });
+    if (!hasDistIndex) {
+      console.error(`[server] Missing production build at ${distDir}/index.html. Run "npm run build" before starting.`);
+      app.get('*', (_req, res) => {
+        res
+          .status(503)
+          .type('text/html; charset=utf-8')
+          .send('<!doctype html><html><body><h1>Build Required</h1><p>Run npm run build to generate dist/index.html.</p></body></html>');
+      });
+    } else {
+      const distIndexPath = path.join(distDir, 'index.html');
+      let cachedProdTemplate: string | null = null;
+      const getProdTemplate = async () => {
+        if (!cachedProdTemplate) {
+          cachedProdTemplate = fs.readFileSync(distIndexPath, 'utf-8');
+        }
+        return cachedProdTemplate;
+      };
+
+      app.use(
+        express.static(distDir, {
+          index: false,
+          maxAge: '7d',
+          setHeaders: (res, filePath) => {
+            const base = path.basename(filePath).toLowerCase();
+            if (base === 'sw.js' || base === 'manifest.webmanifest' || base.endsWith('.html')) {
+              res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            }
+          },
+        }),
+      );
+      app.get('*', async (req, res, next) => {
+        try {
+          await serveAgentReadyPage(req, res, getProdTemplate);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -2278,10 +2340,26 @@ async function startServer() {
     next(err);
   });
 
-  const port = Number(process.env.PORT ?? 3000);
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`Mall of Qadirabad server listening on http://localhost:${port} (${isProd ? 'production' : 'development'})`);
+  const listenTarget = resolveListenTarget(process.env.PORT, 3000);
+  const onListening = () => {
+    const displayTarget = typeof listenTarget === 'string' ? listenTarget : `http://localhost:${listenTarget}`;
+    console.log(
+      `Mall of Qadirabad server listening on ${displayTarget} (${isProd ? 'production' : 'development'})`,
+    );
+  };
+
+  const httpServer =
+    typeof listenTarget === 'string'
+      ? app.listen(listenTarget, onListening)
+      : app.listen(listenTarget, '0.0.0.0', onListening);
+
+  httpServer.keepAliveTimeout = 65_000;
+  httpServer.headersTimeout = 66_000;
+  httpServer.on('error', (err) => {
+    console.error('[server] HTTP listener error:', err);
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('[server] Fatal startup error:', err);
+});
